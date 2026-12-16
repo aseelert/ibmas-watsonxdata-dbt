@@ -1,0 +1,50 @@
+# Pictures for scripts/lineage.py. Writes docs/snippets/<name>.html (+ the steps table), included with --8<-- "docs/snippets/<name>.html".
+pictures:
+  - out: docs/snippets/overview-flow.html
+    title: "The same four CSV files flow through five paths into separate schemas of the catalog iceberg_data: dbt, Spark, Confluent with Kafka and Flink, cpdctl (raw only) and DataStage (reads dbt_demo_raw). Metabase reads the Gold tables of dbt, Spark and Confluent."
+    steps_table: true
+    columns:
+      - {id: src, title: SOURCE}
+      - {id: raw, title: RAW}
+      - {id: bronze, title: BRONZE}
+      - {id: silver, title: SILVER}
+      - {id: gold, title: GOLD}
+      - {id: bi, title: DASHBOARD}
+    nodes:
+      - {id: csv, col: src, row: 2, title: 4 CSV files, sub: "01-dbt/seeds · 1,704 rows", kind: src, what: "The four retail files (customers, products, orders, order items) in the repository. Every path starts from these.", href: "demo/foundations.md", more: "Step 1: The data"}
+      - {id: dbt_raw, col: raw, row: 0, title: dbt_demo_raw, sub: "dbt seed", kind: silver, what: "dbt seed loads the four CSV files into Iceberg tables. This is the only path with a raw schema that others use.", href: "quickstart.md#3-start-the-dbt-path", more: "Quick start, step 3"}
+      - {id: dbt_b, col: bronze, row: 0, title: dbt_demo_bronze, sub: "dbt models", kind: bronze, what: "dbt models copy the raw rows and add audit columns.", href: "quickstart.md#3-start-the-dbt-path", more: "Quick start, step 3"}
+      - {id: dbt_s, col: silver, row: 0, title: dbt_demo_silver, sub: "dbt models", kind: silver, what: "dbt models clean the rows and join them into one sales table.", href: "quickstart.md#3-start-the-dbt-path", more: "Quick start, step 3"}
+      - {id: dbt_g, col: gold, row: 0, title: dbt_demo_gold, sub: "dbt models + tests", kind: gold, what: "Daily sales (a table), category performance and customer 360 (views). The project's 34 dbt tests cover bronze, silver and gold.", href: "verify.md#2-the-dbt-tests", more: "Check 2: dbt tests"}
+      - {id: sp_raw, col: raw, row: 1, title: MinIO spark_demo/raw, sub: "CSV files", kind: src, what: "The Spark path uploads the four CSV files to the MinIO bucket first; the Spark job reads them from there, not the dbt raw tables.", href: "quickstart.md#5-add-the-other-paths-optional", more: "Quick start, step 5"}
+      - {id: sp_b, col: bronze, row: 1, title: spark_demo_bronze, sub: "Spark job", kind: bronze, what: "The Spark job writes the bronze tables.", href: "quickstart.md#5-add-the-other-paths-optional", more: "Quick start, step 5"}
+      - {id: sp_s, col: silver, row: 1, title: spark_demo_silver, sub: "Spark job", kind: silver, what: "The Spark job writes the silver tables.", href: "quickstart.md#5-add-the-other-paths-optional", more: "Quick start, step 5"}
+      - {id: sp_g, col: gold, row: 1, title: spark_demo_gold, sub: "Spark + Presto views", kind: gold, what: "One Gold table from Spark; the other two marts are Presto views created after the job finishes.", href: "verify.md#5-the-paths-agree-reconcile-the-gold-marts", more: "Check 5: reconcile"}
+      - {id: kf, col: raw, row: 2, title: Kafka topics, sub: "raw_* (Avro)", kind: flink, what: "A producer script sends the CSV rows as Avro messages into Kafka topics. There is no raw schema in watsonx.data for this path.", href: "quickstart.md#5-add-the-other-paths-optional", more: "Quick start, step 5"}
+      - {id: cf_s, col: silver, row: 2, title: confluent_demo_silver, sub: "Flink SQL", kind: flink, what: "Flink SQL cleans the topics and writes Silver Iceberg tables; there is no bronze schema.", href: "quickstart.md#5-add-the-other-paths-optional", more: "Quick start, step 5"}
+      - {id: cf_g, col: gold, row: 2, title: confluent_demo_gold, sub: "Spark or DataStage", kind: gold, what: "A Spark job (default) or a DataStage flow builds the Gold marts from the Silver tables.", href: "verify.md#5-the-paths-agree-reconcile-the-gold-marts", more: "Check 5: reconcile"}
+      - {id: cp_r, col: raw, row: 3, title: spark_demo_cpdctl_raw, sub: "raw only, no silver or gold", kind: "off", what: "watsonx.data native ingestion loads the CSV files from MinIO into raw tables. Nothing reads them afterwards.", href: "quickstart.md#5-add-the-other-paths-optional", more: "Quick start, step 5"}
+      - {id: ds_b, col: bronze, row: 4, title: datastage_demo_bronze_v2, sub: "DataStage flow", kind: bronze, what: "A DataStage flow reads dbt_demo_raw (so run dbt seed first) and writes bronze.", href: "quickstart.md#5-add-the-other-paths-optional", more: "Quick start, step 5"}
+      - {id: ds_s, col: silver, row: 4, title: datastage_demo_silver_v2, sub: "DataStage flows", kind: silver, what: "Two DataStage flows clean and join the data into silver.", href: "quickstart.md#5-add-the-other-paths-optional", more: "Quick start, step 5"}
+      - {id: ds_g, col: gold, row: 4, title: datastage_demo_gold_v2, sub: "DataStage flows", kind: gold, what: "Two DataStage flows build the Gold marts. Not part of bin/demo validate.", href: "demo/delivery-options.md", more: "Choose how to build it"}
+      - {id: mb, col: bi, row: 1, title: Metabase, sub: "reads Gold of 3 paths", kind: src, what: "One chart per path (dbt, Spark, Confluent) reads the daily sales table straight from watsonx.data through Presto.", href: "quickstart.md#4-add-the-dashboard", more: "Quick start, step 4"}
+    edges:
+      - {from: csv, to: dbt_raw, label: dbt seed}
+      - {from: dbt_raw, to: dbt_b}
+      - {from: dbt_b, to: dbt_s}
+      - {from: dbt_s, to: dbt_g}
+      - {from: csv, to: sp_raw, label: upload}
+      - {from: sp_raw, to: sp_b, label: Spark}
+      - {from: sp_b, to: sp_s}
+      - {from: sp_s, to: sp_g}
+      - {from: csv, to: kf, label: producer}
+      - {from: kf, to: cf_s, label: Flink}
+      - {from: cf_s, to: cf_g}
+      - {from: sp_raw, to: cp_r, label: cpdctl}
+      - {from: dbt_raw, to: ds_b, label: reads, style: dim}
+      - {from: ds_b, to: ds_s}
+      - {from: ds_s, to: ds_g}
+      - {from: dbt_g, to: mb}
+      - {from: sp_g, to: mb}
+      - {from: cf_g, to: mb}
+    legend: "Dashed grey line: DataStage reads the raw tables that dbt seed created, so run dbt seed first. Grey box: nothing reads this table. Click a box to open the page that explains it."

@@ -1,9 +1,11 @@
 # watsonx.data Integration
 
+**Enterprise view (conceptual).** Not every company wants to write SQL files or [Spark](https://spark.apache.org/docs/latest/) jobs to load data. IBM's integration family ([DataStage](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x), StreamSets, Replication, Databand) offers graphical and managed ways to do it. This repository has only the DataStage flow scripts, so treat the rest as a guide to a conversation.
+
 This workshop moves the four seed CSVs (customers, products, orders,
-order_items) through Bronze, Silver, and Gold using dbt, Spark, or a
-Kafka/Flink streaming stack — all open source, all composed and operated by
-whoever runs the workshop. **watsonx.data integration** is IBM's name for a
+order_items) through Bronze, Silver, and Gold using [dbt](https://docs.getdbt.com/), Spark, or a
+[Kafka](https://docs.confluent.io/platform/current/overview.html)/Flink streaming stack — all open source, all composed and operated by
+whoever runs the workshop. **[watsonx.data](https://www.ibm.com/docs/en/watsonxdata) integration** is IBM's name for a
 separate, licensed service family that does the same kind of job —
 connecting to sources, moving and transforming data, watching pipelines run —
 through a managed, mostly graphical product instead of code you write and
@@ -42,10 +44,10 @@ separately-licensed service families under the same Software Hub umbrella.
 | Component | What it does | Open-source equivalent used in this workshop |
 | --- | --- | --- |
 | DataStage | No-code/low-code graphical designer for batch and real-time ETL/ELT jobs, with prebuilt connectors to databases, files, and applications | dbt models (`01-dbt/models/`) and the PySpark job (`03-spark/spark/load_medallion_demo.py`) — hand-written SQL/code instead of a drag-and-drop canvas |
-| StreamSets | Streaming and change-tolerant data movement, designed to keep pipelines running through upstream schema drift | The Kafka producers and Flink SQL jobs in `04-confluent-streaming/confluent/` — self-managed, and schema changes are the operator's problem, not an automated drift handler |
+| StreamSets | Streaming and change-tolerant data movement, designed to keep pipelines running through upstream schema drift | The Kafka producers and [Flink](https://nightlies.apache.org/flink/flink-docs-stable/) SQL jobs in `04-confluent-streaming/confluent/` — self-managed, and schema changes are the operator's problem, not an automated drift handler |
 | Data Replication | Change data capture (CDC) — streams row-level inserts/updates/deletes out of an operational database as they happen | Not built in this workshop; the closest analog is the Kafka producers simulating new events, but there is no CDC connector reading a live source database |
 | Unstructured Data Integration (UDI) | Turns unstructured content (documents, images, etc.) into vector embeddings for retrieval/AI use cases | Not represented in this workshop at all — every path here is structured, tabular CSV data |
-| Databand (data observability) | Monitors pipeline runs — job failures, data quality drift, freshness — across orchestrators and ETL tools | dbt's own test framework (`dbt test`, `models/**/schema.yml`) for data-quality checks; Airflow's task-level success/failure UI (`05-airflow/airflow/dags/`) for run monitoring — neither is a dedicated observability product |
+| Databand (data observability) | Monitors pipeline runs — job failures, data quality drift, freshness — across orchestrators and ETL tools | dbt's own test framework (`dbt test`, `models/**/schema.yml`) for data-quality checks; [Airflow](https://airflow.apache.org/docs/)'s task-level success/failure UI (`05-airflow/airflow/dags/`) for run monitoring — neither is a dedicated observability product |
 
 !!! warning "Verify with IBM"
     This component list (DataStage, StreamSets, Data Replication, UDI,
@@ -94,10 +96,10 @@ required chain. Concretely:
   It only enters the picture as an alternative *authoring surface* for
   building the same source-to-target mappings, for teams that want a
   graphical tool and prebuilt connectors instead of writing SQL or PySpark.
-- **It targets the same Iceberg tables.** Whatever builds Bronze, Silver, or
+- **It targets the same [Iceberg](https://iceberg.apache.org/docs/latest/) tables.** Whatever builds Bronze, Silver, or
   Gold — dbt SQL, a PySpark job, or a DataStage flow — is expected to land in
-  the same Iceberg catalog on the same object storage, queryable through the
-  same Presto engine described in [From database to lakehouse](../lakehouse-basics.md).
+  the same Iceberg catalog on the same [object storage](https://min.io/docs/minio/linux/index.html), queryable through the
+  same [Presto engine](https://prestodb.github.io/docs/current/) described in [From database to lakehouse](../lakehouse-basics.md).
   The output format doesn't change based on which tool produced it.
 - **It shows up as an alternative Gold-builder for streaming, too.** The
   [Event alternative — Kafka, Flink, Confluent, Tableflow](../streaming.md)
@@ -113,40 +115,7 @@ required chain. Concretely:
 
 ## Diagram
 
-```mermaid
-flowchart LR
-    subgraph Sources["Sources"]
-        CSV["4 seed CSVs\ncustomers, products,\norders, order_items"]
-        OpDB["Operational database\n(not used in this workshop)"]
-        Unstructured["Unstructured files\n(not used in this workshop)"]
-    end
-
-    subgraph OSS["Open-source paths used in this workshop"]
-        dbtP["dbt SQL models\n01-dbt/models/"]
-        SparkP["PySpark job\n03-spark/spark/load_medallion_demo.py"]
-        KafkaP["Kafka + Flink\n04-confluent-streaming/confluent/"]
-    end
-
-    subgraph WDI["watsonx.data integration (licensed IBM service)"]
-        DataStage["DataStage\ngraphical batch/real-time ETL"]
-        StreamSets["StreamSets\nschema-drift-tolerant streaming"]
-        Replication["Data Replication\nCDC from live databases"]
-        UDI["Unstructured Data Integration\ndocs/images to vectors"]
-        Databand["Databand\npipeline observability"]
-    end
-
-    Lakehouse["Iceberg tables on MinIO\nqueried via Presto/Spark"]
-
-    CSV --> dbtP --> Lakehouse
-    CSV --> SparkP --> Lakehouse
-    CSV --> KafkaP --> Lakehouse
-    CSV -. "alternative authoring surface" .-> DataStage --> Lakehouse
-    OpDB -. "would require" .-> Replication --> Lakehouse
-    Unstructured -. "would require" .-> UDI --> Lakehouse
-    KafkaP -. "could substitute for" .-> StreamSets
-    Databand -. "monitors runs of" .-> DataStage
-    Databand -. "monitors runs of" .-> dbtP
-```
+--8<-- "docs/snippets/ent-integration.html"
 
 ## References
 
@@ -162,3 +131,8 @@ The ibm.com/docs links above match this repository's existing citations in
 [Catalog, quality, and governance](../catalog-governance.md); they returned
 access-restricted responses during this page's research and should be
 re-checked when writing or updating this content.
+
+## Where to go next
+
+Back: [watsonx.data Intelligence](intelligence.md)  
+Next: [Manta Data Lineage](manta-lineage.md)

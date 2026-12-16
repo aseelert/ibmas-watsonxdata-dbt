@@ -1,0 +1,469 @@
+# Pictures for the deeper pages (Agent C). Same generator as docs/lineage.yml: scripts/lineage.py writes docs/snippets/<name>.html.
+# Keep titles under about 22 characters and subtitles under about 26: a node is 160 px wide.
+pictures:
+  - out: docs/snippets/ingest-dbt-seed.html
+    title: dbt seed loads the CSV files into the raw schema, Bronze models read from there
+    columns: [{id: a, title: CSV FIXTURES}, {id: b, title: RAW}, {id: c, title: BRONZE}]
+    nodes:
+      - {id: csv, col: a, title: 4 seed CSVs, sub: 01-dbt/seeds/, kind: src, href: demo/ingestion.md, what: 01-dbt/seeds/, more: Read more}
+      - {id: raw, col: b, title: dbt_demo_raw, sub: iceberg_data, kind: bronze, href: demo/dbt.md, what: iceberg_data, more: Read more}
+      - {id: br, col: c, title: dbt_demo_bronze, sub: iceberg_data, kind: bronze, href: demo/dbt.md, what: iceberg_data, more: Read more}
+    edges:
+      - {from: csv, to: raw, label: dbt seed}
+      - {from: raw, to: br, label: Bronze SQL}
+  - out: docs/snippets/ingest-cpdctl.html
+    title: cpdctl lands the CSV files in a raw schema and stops there
+    columns: [{id: a, title: SOURCE}, {id: b, title: INGEST}, {id: c, title: RAW}, {id: d, title: NEXT}]
+    nodes:
+      - {id: csv, col: a, title: 4 seed CSVs, sub: staged to MinIO by 03a, kind: src, href: demo/ingestion.md, what: staged to MinIO by 03a, more: Read more}
+      - {id: ing, col: b, title: cpdctl ingest, sub: 04_ingest_with_cpdctl.py, kind: flink, href: demo/ingestion.md, what: 04_ingest_with_cpdctl.py, more: Read more}
+      - {id: raw, col: c, title: spark_demo_cpdctl_raw, sub: WXD_INGEST_SCHEMA, kind: bronze, href: demo/ingestion.md, what: WXD_INGEST_SCHEMA, more: Read more}
+      - {id: nxt, col: d, title: Bronze, Silver: null, Gold: null, sub: not built on this path, kind: 'off', href: demo/ingestion.md, what: not built on this path, more: Read more}
+    edges:
+      - {from: csv, to: ing}
+      - {from: ing, to: raw}
+      - {from: raw, to: nxt, label: on purpose, style: dim}
+  - out: docs/snippets/dbt-flow.html
+    title: 'dbt path: seeds, raw, Bronze, Silver and Gold schemas, then tests'
+    columns: [{id: a, title: SEEDS}, {id: b, title: RAW}, {id: c, title: BRONZE}, {id: d, title: SILVER}, {id: e, title: GOLD}, {id: f, title: CHECKS}]
+    nodes:
+      - {id: s, col: a, title: CSV seeds, sub: 01-dbt/seeds/, kind: src, href: demo/dbt.md, what: 01-dbt/seeds/, more: Read more}
+      - {id: r, col: b, title: dbt_demo_raw, sub: iceberg_data, kind: bronze, href: demo/dbt.md, what: iceberg_data, more: Read more}
+      - {id: b, col: c, title: dbt_demo_bronze, sub: iceberg_data, kind: bronze, href: demo/dbt.md, what: iceberg_data, more: Read more}
+      - {id: si, col: d, title: dbt_demo_silver, sub: iceberg_data, kind: silver, href: demo/dbt.md, what: iceberg_data, more: Read more}
+      - {id: g, col: e, title: dbt_demo_gold, sub: iceberg_data, kind: gold, href: demo/dbt.md, what: iceberg_data, more: Read more}
+      - {id: t, col: f, title: schema tests, sub: dbt test, kind: 'off', href: demo/dbt.md, what: dbt test, more: Read more}
+    edges:
+      - {from: s, to: r, label: dbt seed}
+      - {from: r, to: b}
+      - {from: b, to: si}
+      - {from: si, to: g}
+      - {from: g, to: t, label: dbt test}
+  - out: docs/snippets/dbt-models.html
+    title: 'The dbt models: four seeds become four Bronze and four Silver models, one enriched Silver model and three Gold marts'
+    columns: [{id: a, title: SEEDS}, {id: b, title: BRONZE}, {id: c, title: SILVER}, {id: d, title: GOLD}]
+    nodes:
+      - {id: s1, col: a, title: raw_customers, sub: 50 rows, kind: src, href: demo/dbt.md, what: 50 rows, more: Read more}
+      - {id: s2, col: a, title: raw_products, sub: 20 rows, kind: src, href: demo/dbt.md, what: 20 rows, more: Read more}
+      - {id: s3, col: a, title: raw_orders, sub: 500 rows, kind: src, href: demo/dbt.md, what: 500 rows, more: Read more}
+      - {id: s4, col: a, title: raw_order_items, sub: 1134 rows, kind: src, href: demo/dbt.md, what: 1134 rows, more: Read more}
+      - {id: b1, col: b, title: bronze_customers, kind: bronze, href: demo/dbt.md, what: bronze_customers, more: Read more}
+      - {id: b2, col: b, title: bronze_products, kind: bronze, href: demo/dbt.md, what: bronze_products, more: Read more}
+      - {id: b3, col: b, title: bronze_orders, kind: bronze, href: demo/dbt.md, what: bronze_orders, more: Read more}
+      - {id: b4, col: b, title: bronze_order_items, kind: bronze, href: demo/dbt.md, what: bronze_order_items, more: Read more}
+      - {id: c1, col: c, title: silver_customers, kind: silver, href: demo/dbt.md, what: silver_customers, more: Read more}
+      - {id: c2, col: c, title: silver_products, kind: silver, href: demo/dbt.md, what: silver_products, more: Read more}
+      - {id: c3, col: c, title: silver_orders, kind: silver, href: demo/dbt.md, what: silver_orders, more: Read more}
+      - {id: c4, col: c, title: silver_order_items, kind: silver, href: demo/dbt.md, what: silver_order_items, more: Read more}
+      - {id: e, col: c, row: 4, title: silver_sales_enriched, sub: joins the four, kind: silver, href: demo/dbt.md, what: joins the four, more: Read more}
+      - {id: g1, col: d, row: 0, title: gold_daily_sales, sub: table, kind: gold, href: demo/dbt.md, what: table, more: Read more}
+      - {id: g2, col: d, row: 1, title: gold_category_performance, sub: view, kind: gold, href: demo/dbt.md, what: view, more: Read more}
+      - {id: g3, col: d, row: 2, title: gold_customer_360, sub: view, kind: gold, href: demo/dbt.md, what: view, more: Read more}
+    edges:
+      - {from: s1, to: b1}
+      - {from: s2, to: b2}
+      - {from: s3, to: b3}
+      - {from: s4, to: b4}
+      - {from: b1, to: c1}
+      - {from: b2, to: c2}
+      - {from: b3, to: c3}
+      - {from: b4, to: c4}
+      - {from: c1, to: e}
+      - {from: c2, to: e}
+      - {from: c3, to: e}
+      - {from: c4, to: e}
+      - {from: e, to: g1}
+      - {from: g1, to: g2}
+      - {from: e, to: g3}
+      - {from: c1, to: g3}
+  - out: docs/snippets/spark-flow.html
+    title: 'Spark path: CSV files are staged to object storage, one Spark job builds Bronze, Silver and Gold'
+    columns: [{id: a, title: SOURCE}, {id: b, title: BRONZE}, {id: c, title: SILVER}, {id: d, title: ENRICHED}, {id: e, title: GOLD TABLE}, {id: f, title: GOLD VIEWS}]
+    nodes:
+      - {id: csv, col: a, row: 1, h: 110, title: 4 seed CSVs, sub: staged by 03a, kind: src, href: demo/ingestion.md, what: staged by 03a, more: Read more}
+      - {id: b1, col: b, title: bronze_customers, kind: bronze, href: demo/spark.md, what: bronze_customers, more: Read more}
+      - {id: b2, col: b, title: bronze_products, kind: bronze, href: demo/spark.md, what: bronze_products, more: Read more}
+      - {id: b3, col: b, title: bronze_orders, kind: bronze, href: demo/spark.md, what: bronze_orders, more: Read more}
+      - {id: b4, col: b, title: bronze_order_items, kind: bronze, href: demo/spark.md, what: bronze_order_items, more: Read more}
+      - {id: s1, col: c, title: spark_silver_customers, kind: silver, href: demo/spark.md, what: spark_silver_customers, more: Read more}
+      - {id: s2, col: c, title: spark_silver_products, kind: silver, href: demo/spark.md, what: spark_silver_products, more: Read more}
+      - {id: s3, col: c, title: spark_silver_orders, sub: partitioned by month, kind: silver, href: demo/spark.md, what: partitioned by month, more: Read more}
+      - {id: s4, col: c, title: spark_silver_order_items, kind: silver, href: demo/spark.md, what: spark_silver_order_items, more: Read more}
+      - {id: enr, col: d, row: 1, h: 110, title: sales_enriched, sub: INNER join, order-line grain: null, kind: silver, href: demo/spark.md, what: INNER join, more: Read more}
+      - {id: g1, col: e, row: 1, h: 110, title: spark_gold_daily_sales, sub: physical table, kind: gold, href: demo/spark.md, what: physical table, more: Read more}
+      - {id: g2, col: f, row: 0, title: spark_gold_category, sub: Presto view, kind: gold, href: demo/spark.md, what: Presto view, more: Read more}
+      - {id: g3, col: f, row: 2, title: spark_gold_customer_360, sub: Presto view, kind: gold, href: demo/spark.md, what: Presto view, more: Read more}
+    edges:
+      - {from: csv, to: b1, label: Spark job 03b}
+      - {from: csv, to: b2}
+      - {from: csv, to: b3}
+      - {from: csv, to: b4}
+      - {from: b1, to: s1}
+      - {from: b2, to: s2}
+      - {from: b3, to: s3}
+      - {from: b4, to: s4}
+      - {from: s1, to: enr}
+      - {from: s2, to: enr}
+      - {from: s3, to: enr}
+      - {from: s4, to: enr}
+      - {from: enr, to: g1}
+      - {from: g1, to: g2, label: create_gold_views.py}
+      - {from: enr, to: g3, label: view over silver}
+      - {from: s1, to: g3, style: dim}
+  - out: docs/snippets/streaming-vs-batch.html
+    title: Batch and streaming both write the same iceberg_data catalog
+    columns: [{id: a, title: SOURCE}, {id: b, title: ENGINE}, {id: c, title: LAKEHOUSE}]
+    nodes:
+      - {id: batch, col: a, row: 0, title: Batch, sub: dbt seed, Spark read: null, kind: src, href: demo/dbt.md, what: dbt seed, more: Read more}
+      - {id: stream, col: a, row: 1, title: Streaming, sub: Kafka producer, kind: src, href: demo/streaming.md, what: Kafka producer, more: Read more}
+      - {id: flink, col: b, row: 1, title: Flink SQL jobs, sub: always-on containers, kind: flink, href: demo/streaming.md, what: always-on containers, more: Read more}
+      - {id: ice, col: c, row: 0, h: 110, title: iceberg_data, sub: same Bronze, Silver: null, Gold shape: null, kind: gold, href: demo/streaming.md, what: same Bronze, more: Read more}
+    edges:
+      - {from: batch, to: ice, label: scheduled snapshot}
+      - {from: stream, to: flink, label: per event}
+      - {from: flink, to: ice}
+  - out: docs/snippets/streaming-pipeline.html
+    title: 'Streaming path: CSV to Kafka, Flink, Iceberg silver, Gold and the reconcile check'
+    columns: [{id: a, title: SOURCE}, {id: b, title: KAFKA}, {id: c, title: FLINK}, {id: d, title: ICEBERG SILVER}, {id: e, title: GOLD}, {id: f, title: CHECK}]
+    nodes:
+      - {id: csv, col: a, row: 0, title: 4 seed CSVs, sub: ingest_csv_to_kafka.py, kind: src, href: demo/streaming.md, what: ingest_csv_to_kafka.py, more: Read more}
+      - {id: reg, col: a, row: 1, title: Schema Registry, sub: .avsc contracts, kind: src, href: demo/streaming.md, what: .avsc contracts, more: Read more}
+      - {id: raw, col: b, row: 0, title: raw_* topics, sub: 4 topics, Avro: null, kind: bronze, href: demo/streaming.md, what: 4 topics, more: Read more}
+      - {id: fl, col: c, row: 0, h: 80, title: Flink SQL, sub: stage 1 cast and filter; stage 2 join, kind: flink, href: demo/streaming.md, what: stage 1 cast and filter; stage 2 join, more: Read more}
+      - {id: sil, col: d, row: 0, title: confluent_demo_silver, sub: upsert, registered in Presto, kind: silver, href: demo/streaming.md, what: upsert, registered in Presto, more: Read more}
+      - {id: gold, col: e, row: 0, title: confluent_demo_gold, sub: Spark or DataStage, kind: gold, href: demo/streaming.md, what: Spark or DataStage, more: Read more}
+      - {id: rec, col: f, row: 0, title: reconcile_gold.py, sub: compare to dbt, kind: 'off', href: demo/streaming.md, what: compare to dbt, more: Read more}
+    edges:
+      - {from: csv, to: raw, label: Avro producer}
+      - {from: reg, to: raw, label: validates, style: dim}
+      - {from: raw, to: fl}
+      - {from: fl, to: sil}
+      - {from: sil, to: gold}
+      - {from: gold, to: rec}
+  - out: docs/snippets/streaming-compare.html
+    title: The three Gold paths are compared by reconcile_gold.py
+    columns: [{id: a, title: PATH}, {id: b, title: SILVER}, {id: c, title: GOLD}, {id: d, title: CHECK}]
+    nodes:
+      - {id: k, col: a, row: 0, title: Kafka and Flink, sub: raw_* topics, kind: flink, href: demo/streaming.md, what: raw_* topics, more: Read more}
+      - {id: d, col: a, row: 1, title: dbt, sub: dbt_demo_*, kind: src, href: demo/dbt.md, what: dbt_demo_*, more: Read more}
+      - {id: s, col: a, row: 2, title: Spark, sub: spark_demo_*, kind: src, href: demo/spark.md, what: spark_demo_*, more: Read more}
+      - {id: si, col: b, row: 0, title: confluent_demo_silver, kind: silver, href: demo/streaming.md, what: confluent_demo_silver, more: Read more}
+      - {id: g, col: c, row: 0, title: confluent_demo_gold, sub: Spark or DataStage, kind: gold, href: demo/streaming.md, what: Spark or DataStage, more: Read more}
+      - {id: r, col: d, row: 1, title: reconcile_gold.py, sub: same numbers, or a bug: null, kind: 'off', href: demo/streaming.md, what: same numbers, more: Read more}
+    edges:
+      - {from: k, to: si}
+      - {from: si, to: g}
+      - {from: g, to: r}
+      - {from: d, to: r}
+      - {from: s, to: r}
+  - out: docs/snippets/ops-reconcile.html
+    title: reconcile_gold.py compares the Gold marts of the three paths
+    columns: [{id: a, title: GOLD OF}, {id: b, title: CHECK}, {id: c, title: RESULT}]
+    nodes:
+      - {id: dbt, col: a, row: 0, title: dbt and Presto, sub: reference Gold, kind: gold, href: demo/dbt.md, what: reference Gold, more: Read more}
+      - {id: sp, col: a, row: 1, title: Spark, sub: spark_gold_*, kind: gold, href: demo/spark.md, what: spark_gold_*, more: Read more}
+      - {id: st, col: a, row: 2, title: Flink Silver, sub: Spark or DataStage Gold, kind: gold, href: demo/streaming.md, what: Spark or DataStage Gold, more: Read more}
+      - {id: rec, col: b, row: 1, title: reconcile_gold.py, sub: symmetric comparison, kind: 'off', href: demo/operations.md, what: symmetric comparison, more: Read more}
+      - {id: res, col: c, row: 1, title: Same Gold contract, sub: or an actionable diff, kind: silver, href: demo/operations.md, what: or an actionable diff, more: Read more}
+    edges:
+      - {from: dbt, to: rec}
+      - {from: sp, to: rec}
+      - {from: st, to: rec}
+      - {from: rec, to: res}
+  - out: docs/snippets/lineage-methods.html
+    title: Four lineage methods and the question each one answers
+    columns: [{id: a, title: SOURCE}, {id: b, title: CONTRACT}, {id: c, title: VIEW}, {id: d, title: QUESTION}]
+    nodes:
+      - {id: dag, col: a, row: 0, title: dbt DAG, sub: design time, kind: src, href: demo/dbt.md, what: design time, more: Read more}
+      - {id: run, col: a, row: 1, title: dbt run, Spark job: null, sub: runtime, kind: src, href: demo/lineage.md, what: runtime, more: Read more}
+      - {id: code, col: a, row: 2, title: SQL and job code, sub: many tools, kind: 'off', href: demo/enterprise/manta-lineage.md, what: many tools, more: Read more}
+      - {id: ol, col: b, row: 1, title: OpenLineage, sub: run, job: null, dataset facets: null, kind: silver, href: demo/lineage.md, what: run, more: Read more}
+      - {id: dv, col: c, row: 0, title: dbt docs graph, sub: declared dependency, kind: bronze, href: demo/dbt.md, what: declared dependency, more: Read more}
+      - {id: mq, col: c, row: 1, title: Marquez, sub: what ran, read: null, wrote: null, kind: gold, href: demo/lineage.md, what: what ran, more: Read more}
+      - {id: mt, col: c, row: 2, title: Manta (illustrative), sub: cross-system impact, kind: 'off', href: demo/enterprise/manta-lineage.md, what: cross-system impact, more: Read more}
+      - {id: q, col: d, row: 1, h: 60, title: 'Is this number trustworthy?', kind: gold, href: demo/lineage.md, what: 'Is this number trustworthy?', more: Read more}
+    edges:
+      - {from: dag, to: dv}
+      - {from: run, to: ol, label: emits}
+      - {from: ol, to: mq}
+      - {from: code, to: mt, label: parses}
+      - {from: dv, to: q, label: not proof it ran, style: dim}
+      - {from: mq, to: q, label: proof it ran}
+      - {from: mt, to: q, label: wider estate, style: dim}
+  - out: docs/snippets/basics-database.html
+    title: In a database or warehouse the engine, tables and storage are one managed system
+    columns: [{id: a, title: APPLICATIONS}, {id: b, title: DATABASE OR WAREHOUSE}, {id: c, title: STORAGE}]
+    nodes:
+      - {id: app, col: a, title: Applications and BI, kind: src, href: demo/lakehouse-basics.md, what: Applications and BI, more: Read more}
+      - {id: db, col: b, title: SQL engine and tables, sub: one managed system, kind: silver, href: demo/lakehouse-basics.md, what: one managed system, more: Read more}
+      - {id: disk, col: c, title: Vendor storage, sub: managed by the vendor, kind: bronze, href: demo/lakehouse-basics.md, what: managed by the vendor, more: Read more}
+    edges:
+      - {from: app, to: db}
+      - {from: db, to: disk}
+  - out: docs/snippets/basics-lakehouse.html
+    title: 'Lakehouse: sources land in object storage, Iceberg adds table metadata, several engines read the same tables'
+    columns: [{id: a, title: SOURCES}, {id: b, title: OBJECT STORAGE}, {id: c, title: TABLE FORMAT}, {id: d, title: ENGINES}, {id: e, title: CONSUMERS}]
+    nodes:
+      - {id: src, col: a, row: 1, h: 70, title: Files, Db2: null, Oracle: null, sub: HANA, SaaS: null, events: null, kind: src, href: demo/lakehouse-basics.md, what: HANA, more: Read more}
+      - {id: obj, col: b, row: 1, h: 70, title: MinIO, S3: null, COS: null, sub: Parquet data files, kind: bronze, href: demo/open-tables.md, what: Parquet data files, more: Read more}
+      - {id: ice, col: c, row: 1, h: 70, title: Apache Iceberg, sub: snapshots, schema: null, kind: silver, href: demo/open-tables.md, what: snapshots, more: Read more}
+      - {id: pr, col: d, row: 0, title: Presto, sub: interactive SQL, kind: gold, href: demo/dbt.md, what: interactive SQL, more: Read more}
+      - {id: sp, col: d, row: 1, title: Apache Spark, sub: batch processing, kind: gold, href: demo/spark.md, what: batch processing, more: Read more}
+      - {id: fl, col: d, row: 2, title: Flink or Tableflow, sub: stream to table, kind: flink, href: demo/streaming.md, what: stream to table, more: Read more}
+      - {id: bi, col: e, row: 0, title: BI tools, sub: Metabase, Cognos: null, kind: gold, href: demo/metabase.md, what: Metabase, more: Read more}
+      - {id: ai, col: e, row: 1, title: ML and AI, sub: features, context: null, kind: gold, href: demo/lakehouse-basics.md, what: features, more: Read more}
+    edges:
+      - {from: src, to: obj}
+      - {from: obj, to: ice}
+      - {from: ice, to: pr}
+      - {from: ice, to: sp}
+      - {from: ice, to: fl}
+      - {from: pr, to: bi}
+      - {from: sp, to: ai}
+  - out: docs/snippets/open-tables.html
+    title: Engines read the Iceberg metadata first, then only the Parquet files they need
+    columns: [{id: a, title: ENGINE}, {id: b, title: ICEBERG METADATA}, {id: c, title: PARQUET FILES}]
+    nodes:
+      - {id: eng, col: a, row: 0, title: Presto, Spark: null, Flink: null, kind: flink, href: demo/open-tables.md, what: Presto, more: Read more}
+      - {id: meta, col: b, row: 0, title: Table metadata, sub: schema, manifests: null, snapshots: null, kind: silver, href: demo/open-tables.md, what: schema, more: Read more}
+      - {id: files, col: c, row: 0, title: Data files, sub: in object storage, kind: bronze, href: demo/open-tables.md, what: in object storage, more: Read more}
+    edges:
+      - {from: eng, to: meta, label: reads first}
+      - {from: meta, to: files, label: current files}
+  - out: docs/snippets/platform-contracts.html
+    title: The same lakehouse and streaming contracts run open source, on a platform, or in the cloud
+    columns: [{id: a, title: OPEN SOURCE}, {id: b, title: PLATFORM}, {id: c, title: CLOUD}]
+    nodes:
+      - {id: l1, col: a, row: 0, title: Presto, Iceberg: null, MinIO: null, sub: this workshop, kind: flink, href: demo/platform-choice.md, what: this workshop, more: Read more}
+      - {id: l2, col: b, row: 0, title: watsonx.data, sub: on Software Hub, kind: silver, href: demo/platform-choice.md, what: on Software Hub, more: Read more}
+      - {id: l3, col: c, row: 0, title: watsonx.data SaaS, sub: managed, kind: gold, href: demo/platform-choice.md, what: managed, more: Read more}
+      - {id: s1, col: a, row: 1, title: Apache Kafka and Flink, sub: this workshop, kind: flink, href: demo/platform-choice.md, what: this workshop, more: Read more}
+      - {id: s2, col: b, row: 1, title: Confluent Platform, sub: or IBM Event Streams, kind: silver, href: demo/platform-choice.md, what: or IBM Event Streams, more: Read more}
+      - {id: s3, col: c, row: 1, title: Confluent Cloud, sub: or Event Streams on IBM Cloud, kind: gold, href: demo/platform-choice.md, what: or Event Streams on IBM Cloud, more: Read more}
+    edges:
+      - {from: l1, to: l2, label: same Iceberg tables}
+      - {from: l2, to: l3, label: same Iceberg tables}
+      - {from: s1, to: s2, label: same Kafka protocol}
+      - {from: s2, to: s3, label: same Kafka protocol}
+  - out: docs/snippets/scripts-map.html
+    title: bin/demo calls the shared scripts, which work on the numbered folders
+    columns: [{id: a, title: ENTRY POINT}, {id: b, title: SHARED HELPERS}, {id: c, title: NUMBERED FOLDERS}]
+    nodes:
+      - {id: demo, col: a, row: 3, title: bin/demo, sub: the supported command, kind: src, href: demo/scripts.md, what: the supported command, more: Read more}
+      - {id: sc, col: b, row: 3, title: scripts/, sub: shared across paths, kind: flink, href: demo/scripts.md, what: shared across paths, more: Read more}
+      - {id: f1, col: c, row: 0, title: 01-dbt, kind: bronze, href: demo/dbt.md, what: 01-dbt, more: Read more}
+      - {id: f2, col: c, row: 1, title: 02-metabase, kind: bronze, href: demo/metabase.md, what: 02-metabase, more: Read more}
+      - {id: f3, col: c, row: 2, title: 03-spark, kind: bronze, href: demo/spark.md, what: 03-spark, more: Read more}
+      - {id: f4, col: c, row: 3, title: 04-confluent-streaming, kind: bronze, href: demo/streaming.md, what: 04-confluent-streaming, more: Read more}
+      - {id: f5, col: c, row: 4, title: 05-airflow, kind: bronze, href: demo/airflow.md, what: 05-airflow, more: Read more}
+      - {id: f6, col: c, row: 5, title: 06-openlineage-marquez, kind: bronze, href: demo/lineage.md, what: 06-openlineage-marquez, more: Read more}
+      - {id: f7, col: c, row: 6, title: 07-openmetadata, kind: bronze, href: demo/catalog-governance.md, what: 07-openmetadata, more: Read more}
+      - {id: f8, col: c, row: 7, title: 08-governance, kind: bronze, href: demo/catalog-governance.md, what: 08-governance, more: Read more}
+      - {id: f9, col: c, row: 8, title: 09-agent-tools, sub: reads state only, kind: 'off', href: demo/scripts.md, what: reads state only, more: Read more}
+    edges:
+      - {from: demo, to: sc}
+      - {from: sc, to: f1}
+      - {from: sc, to: f2}
+      - {from: sc, to: f3}
+      - {from: sc, to: f4}
+      - {from: sc, to: f5}
+      - {from: sc, to: f6}
+      - {from: sc, to: f7}
+      - {from: sc, to: f8}
+      - {from: sc, to: f9, style: dim}
+  - out: docs/snippets/scripts-confluent.html
+    title: 'Streaming scripts: CSV to Kafka, Flink silver, Spark or DataStage gold, Presto views'
+    columns: [{id: a, title: SEEDS}, {id: b, title: KAFKA}, {id: c, title: SILVER}, {id: d, title: GOLD}, {id: e, title: PRESTO}]
+    nodes:
+      - {id: csv, col: a, title: raw_*.csv, sub: 01-dbt/seeds, kind: src, href: demo/scripts.md, what: 01-dbt/seeds, more: Read more}
+      - {id: k, col: b, title: Kafka topics, kind: flink, href: demo/scripts.md, what: Kafka topics, more: Read more}
+      - {id: si, col: c, title: confluent_demo_silver, kind: silver, href: demo/scripts.md, what: confluent_demo_silver, more: Read more}
+      - {id: g, col: d, title: confluent_demo_gold, kind: gold, href: demo/scripts.md, what: confluent_demo_gold, more: Read more}
+      - {id: v, col: e, title: Presto views, kind: gold, href: demo/scripts.md, what: Presto views, more: Read more}
+    edges:
+      - {from: csv, to: k, label: ingest_csv_to_kafka}
+      - {from: k, to: si, label: submit-flink.sh}
+      - {from: si, to: g, label: submit_confluent_gold}
+      - {from: g, to: v, label: create_gold_views}
+  - out: docs/snippets/ent-overview.html
+    title: watsonx.data core, the intelligence and integration families, and this workshop's open-source stack
+    columns: [{id: a, title: CORE}, {id: b, title: PRODUCT FAMILY}, {id: c, title: COMPONENTS}]
+    nodes:
+      - {id: core, col: a, row: 0, h: 80, title: watsonx.data core, sub: Iceberg, Presto: null, Spark: null, kind: gold, href: demo/enterprise/overview.md, what: Iceberg, more: Read more}
+      - {id: oss, col: a, row: 5, h: 80, title: This workshop, sub: dbt, Spark: null, Kafka: null, Flink: null, kind: flink, href: demo/platform-choice.md, what: dbt, more: Read more}
+      - {id: intel, col: b, row: 1, title: Intelligence, sub: governance, catalog: null, kind: silver, href: demo/enterprise/intelligence.md, what: governance, more: Read more}
+      - {id: integ, col: b, row: 6, title: Integration, sub: ETL, CDC: null, observability: null, kind: silver, href: demo/enterprise/integration.md, what: ETL, more: Read more}
+      - {id: ikc, col: c, row: 0, title: Governance and catalog, kind: 'off', href: demo/enterprise/intelligence.md, what: Governance and catalog, more: Read more}
+      - {id: manta, col: c, row: 1, title: Manta Data Lineage, kind: 'off', href: demo/enterprise/manta-lineage.md, what: Manta Data Lineage, more: Read more}
+      - {id: dq, col: c, row: 2, title: Quality rules, kind: 'off', href: demo/enterprise/data-quality-slas.md, what: Quality rules, more: Read more}
+      - {id: dph, col: c, row: 3, title: Data Product Hub, kind: 'off', href: demo/enterprise/data-product-hub.md, what: Data Product Hub, more: Read more}
+      - {id: ds, col: c, row: 5, title: DataStage, kind: 'off', href: demo/enterprise/integration.md, what: DataStage, more: Read more}
+      - {id: ss, col: c, row: 6, title: StreamSets, kind: 'off', href: demo/enterprise/integration.md, what: StreamSets, more: Read more}
+      - {id: dr, col: c, row: 7, title: Data Replication, kind: 'off', href: demo/enterprise/integration.md, what: Data Replication, more: Read more}
+      - {id: udi, col: c, row: 8, title: Unstructured Data Int., kind: 'off', href: demo/enterprise/integration.md, what: Unstructured Data Int., more: Read more}
+      - {id: db, col: c, row: 9, title: Databand, kind: 'off', href: demo/enterprise/integration.md, what: Databand, more: Read more}
+    edges:
+      - {from: core, to: intel}
+      - {from: core, to: integ}
+      - {from: intel, to: ikc}
+      - {from: intel, to: manta}
+      - {from: intel, to: dq}
+      - {from: intel, to: dph}
+      - {from: integ, to: ds}
+      - {from: integ, to: ss}
+      - {from: integ, to: dr}
+      - {from: integ, to: udi}
+      - {from: integ, to: db}
+      - {from: oss, to: core, label: same Iceberg tables, style: dim}
+  - out: docs/snippets/ent-intelligence.html
+    title: Where watsonx.data intelligence sits next to the lakehouse and the open-source stack
+    columns: [{id: a, title: SOURCE}, {id: b, title: INTEGRATION}, {id: c, title: LAKEHOUSE}, {id: d, title: GOVERN AND CHECK}]
+    nodes:
+      - {id: csv, col: a, row: 1, title: 4 seed CSVs, kind: src, href: demo/ingestion.md, what: 4 seed CSVs, more: Read more}
+      - {id: ds, col: b, row: 0, title: DataStage, sub: graphical ETL, kind: flink, href: demo/enterprise/integration.md, what: graphical ETL, more: Read more}
+      - {id: oss, col: b, row: 2, title: dbt, Spark: null, Kafka: null, sub: this workshop, kind: flink, href: demo/delivery-options.md, what: this workshop, more: Read more}
+      - {id: ice, col: c, row: 1, title: Iceberg tables, sub: MinIO, Presto: null, Spark: null, kind: gold, href: demo/enterprise/intelligence.md, what: MinIO, more: Read more}
+      - {id: ikc, col: d, row: 0, title: Governance, catalog: null, sub: formerly IKC, kind: silver, href: demo/enterprise/intelligence.md, what: formerly IKC, more: Read more}
+      - {id: om, col: d, row: 1, title: OpenMetadata, sub: open-source catalog, kind: bronze, href: demo/catalog-governance.md, what: open-source catalog, more: Read more}
+      - {id: q, col: d, row: 2, title: Data quality, sub: rules; scoring needs a licence, kind: silver, href: demo/enterprise/data-quality-slas.md, what: rules; scoring needs a licence, more: Read more}
+      - {id: dt, col: d, row: 3, title: dbt schema tests, sub: open-source checks, kind: bronze, href: demo/dbt.md, what: open-source checks, more: Read more}
+      - {id: mt, col: d, row: 4, title: Manta lineage, sub: enterprise, kind: silver, href: demo/enterprise/manta-lineage.md, what: enterprise, more: Read more}
+      - {id: mq, col: d, row: 5, title: Marquez, sub: OpenLineage, kind: bronze, href: demo/lineage.md, what: OpenLineage, more: Read more}
+      - {id: dph, col: d, row: 6, title: Data Product Hub, kind: silver, href: demo/enterprise/data-product-hub.md, what: Data Product Hub, more: Read more}
+    edges:
+      - {from: csv, to: ds}
+      - {from: csv, to: oss}
+      - {from: ds, to: ice}
+      - {from: oss, to: ice}
+      - {from: ice, to: ikc, label: cataloged by, style: dim}
+      - {from: ice, to: om, style: dim}
+      - {from: ice, to: q, style: dim}
+      - {from: ice, to: dt, style: dim}
+      - {from: ice, to: mt, style: dim}
+      - {from: ice, to: mq, style: dim}
+      - {from: ice, to: dph, style: dim}
+  - out: docs/snippets/ent-integration.html
+    title: Which sources the open-source paths and the IBM integration services cover
+    columns: [{id: a, title: SOURCE}, {id: b, title: HOW IT IS LOADED}, {id: c, title: LAKEHOUSE}]
+    nodes:
+      - {id: csv, col: a, row: 0, title: 4 seed CSVs, sub: used here, kind: src, href: demo/ingestion.md, what: used here, more: Read more}
+      - {id: opdb, col: a, row: 4, title: Operational database, sub: not used here, kind: 'off', href: demo/enterprise/integration.md, what: not used here, more: Read more}
+      - {id: uns, col: a, row: 5, title: Unstructured files, sub: not used here, kind: 'off', href: demo/enterprise/integration.md, what: not used here, more: Read more}
+      - {id: dbt, col: b, row: 0, title: dbt SQL models, sub: 01-dbt/models, kind: flink, href: demo/dbt.md, what: 01-dbt/models, more: Read more}
+      - {id: sp, col: b, row: 1, title: PySpark job, sub: load_medallion_demo.py, kind: flink, href: demo/spark.md, what: load_medallion_demo.py, more: Read more}
+      - {id: kf, col: b, row: 2, title: Kafka and Flink, sub: 04-confluent-streaming, kind: flink, href: demo/streaming.md, what: 04-confluent-streaming, more: Read more}
+      - {id: ds, col: b, row: 3, title: DataStage, sub: IBM, alternative authoring: null, kind: silver, href: demo/enterprise/integration.md, what: IBM, more: Read more}
+      - {id: rep, col: b, row: 4, title: Data Replication, sub: IBM, CDC: null, kind: 'off', href: demo/enterprise/integration.md, what: IBM, more: Read more}
+      - {id: udi, col: b, row: 5, title: Unstructured Data Int., sub: IBM, kind: 'off', href: demo/enterprise/integration.md, what: IBM, more: Read more}
+      - {id: ice, col: c, row: 1, h: 110, title: Iceberg tables, sub: Presto and Spark, kind: gold, href: demo/enterprise/integration.md, what: Presto and Spark, more: Read more}
+    edges:
+      - {from: csv, to: dbt}
+      - {from: csv, to: sp}
+      - {from: csv, to: kf}
+      - {from: csv, to: ds, style: dim}
+      - {from: opdb, to: rep, label: would need, style: dim}
+      - {from: uns, to: udi, label: would need, style: dim}
+      - {from: dbt, to: ice}
+      - {from: sp, to: ice}
+      - {from: kf, to: ice}
+      - {from: ds, to: ice}
+      - {from: rep, to: ice, style: dim}
+      - {from: udi, to: ice, style: dim}
+  - out: docs/snippets/ent-manta.html
+    title: Runtime lineage in Marquez compared with static lineage in Manta
+    columns: [{id: a, title: SOURCE}, {id: b, title: LINEAGE GRAPH}, {id: c, title: QUESTION}]
+    nodes:
+      - {id: dbt, col: a, row: 0, title: dbt run or build, sub: runtime, kind: src, href: demo/dbt.md, what: runtime, more: Read more}
+      - {id: sp, col: a, row: 1, title: Spark job, sub: runtime, kind: src, href: demo/spark.md, what: runtime, more: Read more}
+      - {id: dc, col: a, row: 2, title: dbt SQL models, sub: static code, kind: src, href: demo/dbt.md, what: static code, more: Read more}
+      - {id: dsf, col: a, row: 3, title: DataStage flows, sub: static code, kind: src, href: demo/enterprise/integration.md, what: static code, more: Read more}
+      - {id: reg, col: a, row: 4, title: Schema Registry, sub: static schemas, kind: src, href: demo/streaming.md, what: static schemas, more: Read more}
+      - {id: fl, col: a, row: 5, title: Flink SQL jobs, sub: not natively scanned, kind: 'off', href: demo/streaming.md, what: not natively scanned, more: Read more}
+      - {id: mq, col: b, row: 0, h: 80, title: Marquez, sub: execution graph, live here: null, kind: gold, href: demo/lineage.md, what: execution graph, more: Read more}
+      - {id: mt, col: b, row: 3, h: 80, title: Manta, sub: impact graph, illustrative: null, kind: 'off', href: demo/enterprise/manta-lineage.md, what: impact graph, more: Read more}
+      - {id: q, col: c, row: 1, h: 110, title: 'Is this number trustworthy?', sub: 'what breaks if I change it?', kind: gold, href: demo/enterprise/manta-lineage.md, what: 'what breaks if I change it?', more: Read more}
+    edges:
+      - {from: dbt, to: mq, label: OpenLineage}
+      - {from: sp, to: mq}
+      - {from: dc, to: mt, label: code parsing}
+      - {from: dsf, to: mt, label: scanner}
+      - {from: reg, to: mt}
+      - {from: fl, to: mt, style: dim}
+      - {from: mq, to: q, label: what ran}
+      - {from: mt, to: q, label: what the code says, style: dim}
+  - out: docs/snippets/ent-dph.html
+    title: How a Gold mart becomes a data product with a contract and a marketplace listing
+    columns: [{id: a, title: SOURCE}, {id: b, title: PIPELINE}, {id: c, title: GOVERNANCE}, {id: d, title: CONTRACT}, {id: e, title: MARKETPLACE}, {id: f, title: CONSUMER}]
+    nodes:
+      - {id: csv, col: a, row: 0, title: 4 seed CSVs, kind: src, href: demo/ingestion.md, what: 4 seed CSVs, more: Read more}
+      - {id: gold, col: b, row: 0, title: Gold marts, sub: daily sales, customer 360: null, kind: gold, href: demo/dbt.md, what: daily sales, more: Read more}
+      - {id: ikc, col: c, row: 0, title: Knowledge Catalog, sub: terms, classifications: null, kind: silver, href: demo/enterprise/intelligence.md, what: terms, more: Read more}
+      - {id: mt, col: c, row: 1, title: Manta, sub: lineage evidence, kind: silver, href: demo/enterprise/manta-lineage.md, what: lineage evidence, more: Read more}
+      - {id: con, col: d, row: 0, title: Data contract, sub: schema, quality: null, terms: null, kind: gold, href: demo/enterprise/data-product-hub.md, what: schema, more: Read more}
+      - {id: mp, col: e, row: 0, title: Marketplace, sub: search and access requests, kind: gold, href: demo/enterprise/data-product-hub.md, what: search and access requests, more: Read more}
+      - {id: team, col: f, row: 0, title: Consuming team, sub: BI, data science: null, apps: null, kind: src, href: demo/enterprise/data-product-hub.md, what: BI, more: Read more}
+    edges:
+      - {from: csv, to: gold, label: Bronze, Silver: null}
+      - {from: gold, to: con, label: packaged as, style: dim}
+      - {from: ikc, to: con, style: dim}
+      - {from: mt, to: con, style: dim}
+      - {from: con, to: mp}
+      - {from: mp, to: team}
+  - out: docs/snippets/ent-quality.html
+    title: Where data quality is checked in this workshop and what is not covered
+    columns: [{id: a, title: SEEDS}, {id: b, title: BRONZE}, {id: c, title: SILVER}, {id: d, title: GOLD}, {id: e, title: CHECK}, {id: f, title: RESULT}]
+    nodes:
+      - {id: s, col: a, row: 1, title: 4 seed CSVs, kind: src, href: demo/ingestion.md, what: 4 seed CSVs, more: Read more}
+      - {id: b, col: b, row: 1, title: Bronze, sub: ingestion metadata only, kind: bronze, href: demo/dbt.md, what: ingestion metadata only, more: Read more}
+      - {id: si, col: c, row: 1, title: Silver, sub: not_null, unique: null, tests: null, kind: silver, href: demo/dbt.md, what: not_null, more: Read more}
+      - {id: g1, col: d, row: 0, title: Gold from dbt, kind: gold, href: demo/enterprise/data-quality-slas.md, what: Gold from dbt, more: Read more}
+      - {id: g2, col: d, row: 1, title: Gold from Spark, kind: gold, href: demo/spark.md, what: Gold from Spark, more: Read more}
+      - {id: g3, col: d, row: 2, title: Gold from Confluent, kind: gold, href: demo/streaming.md, what: Gold from Confluent, more: Read more}
+      - {id: rec, col: e, row: 1, title: reconcile_gold.py, sub: EXCEPT both ways, kind: 'off', href: demo/operations.md, what: EXCEPT both ways, more: Read more}
+      - {id: ok, col: f, row: 0, title: PASS, sub: all counts are 0, kind: silver, href: demo/enterprise/data-quality-slas.md, what: all counts are 0, more: Read more}
+      - {id: bad, col: f, row: 1, title: FAIL, sub: diff and non-zero exit, kind: silver, href: demo/enterprise/data-quality-slas.md, what: diff and non-zero exit, more: Read more}
+      - {id: gap1, col: f, row: 3, title: Column quality scores, sub: not covered, kind: 'off', href: demo/enterprise/data-quality-slas.md, what: not covered, more: Read more}
+      - {id: gap2, col: f, row: 4, title: Freshness SLA alerts, sub: not covered, kind: 'off', href: demo/enterprise/data-quality-slas.md, what: not covered, more: Read more}
+    edges:
+      - {from: s, to: b}
+      - {from: b, to: si}
+      - {from: si, to: g1}
+      - {from: si, to: g2, style: dim}
+      - {from: si, to: g3, style: dim}
+      - {from: g1, to: rec}
+      - {from: g2, to: rec}
+      - {from: g3, to: rec}
+      - {from: rec, to: ok}
+      - {from: rec, to: bad, style: bad}
+      - {from: rec, to: gap1, label: does not check, style: dim}
+      - {from: rec, to: gap2, style: dim}
+    bad_legend: the check fails when the engines disagree
+  - out: docs/snippets/ent-flink.html
+    title: Apache Flink and the vendors that package or operate it
+    columns: [{id: a, title: OPEN PROJECT}, {id: b, title: WHO PACKAGES IT}]
+    nodes:
+      - {id: fl, col: a, row: 1, h: 80, title: Apache Flink, sub: Apache License 2.0, kind: flink, href: demo/enterprise/confluent-vs-flink.md, what: Apache License 2.0, more: Read more}
+      - {id: cc, col: b, row: 0, title: Confluent Cloud Flink, sub: managed, SQL only: null, kind: silver, href: demo/enterprise/confluent-vs-flink.md, what: managed, more: Read more}
+      - {id: cp, col: b, row: 1, title: Confluent Platform Flink, sub: self-managed, kind: silver, href: demo/enterprise/confluent-vs-flink.md, what: self-managed, more: Read more}
+      - {id: vv, col: b, row: 2, title: Ververica Platform, sub: independent vendor, kind: silver, href: demo/enterprise/confluent-vs-flink.md, what: independent vendor, more: Read more}
+      - {id: ws, col: b, row: 3, title: This workshop, sub: Flink run directly, kind: gold, href: demo/streaming.md, what: Flink run directly, more: Read more}
+    edges:
+      - {from: fl, to: cc, label: billed by CFU, style: dim}
+      - {from: fl, to: cp, style: dim}
+      - {from: fl, to: vv, style: dim}
+      - {from: fl, to: ws, label: no vendor layer}
+  - out: docs/snippets/ent-cloud-platform-oss.html
+    title: 'From cloud to platform to open source: more control and more operations work'
+    columns: [{id: a, title: CLOUD (SAAS)}, {id: b, title: PLATFORM (SELF-MANAGED)}, {id: c, title: OPEN SOURCE (ASSEMBLED)}]
+    nodes:
+      - {id: c1, col: a, row: 0, title: watsonx.data SaaS, kind: gold, href: demo/enterprise/cloud-platform-opensource.md, what: watsonx.data SaaS, more: Read more}
+      - {id: c2, col: a, row: 1, title: Confluent Cloud, kind: gold, href: demo/enterprise/cloud-platform-opensource.md, what: Confluent Cloud, more: Read more}
+      - {id: p1, col: b, row: 0, title: watsonx.data, sub: on Software Hub, kind: silver, href: demo/enterprise/cloud-platform-opensource.md, what: on Software Hub, more: Read more}
+      - {id: p2, col: b, row: 1, title: Confluent Platform, kind: silver, href: demo/enterprise/cloud-platform-opensource.md, what: Confluent Platform, more: Read more}
+      - {id: o1, col: c, row: 0, title: Presto, Iceberg: null, MinIO: null, sub: plus a catalog, kind: flink, href: demo/platform-choice.md, what: plus a catalog, more: Read more}
+      - {id: o2, col: c, row: 1, title: Kafka and Flink, sub: Apache projects, kind: flink, href: demo/enterprise/cloud-platform-opensource.md, what: Apache projects, more: Read more}
+    edges:
+      - {from: c1, to: p1, label: more ops, more control: null}
+      - {from: c2, to: p2}
+      - {from: p1, to: o1, label: licence and infra cost}
+      - {from: p2, to: o2}

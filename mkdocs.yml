@@ -1,30 +1,13 @@
 site_name: watsonx.data dbt Workshop
-site_description: "A hands-on workshop for the IBM watsonx.data Iceberg lakehouse with retail data: build Bronze, Silver and Gold tables with dbt, Spark or Kafka and Flink, then serve, orchestrate, trace and govern them."
+site_description: "Retail medallion lakehouse on IBM watsonx.data: the same four CSV files built by dbt, Spark, Confluent (Kafka and Flink), cpdctl and DataStage into separate Iceberg schemas, with lineage and governance."
 site_url: https://aseelert.github.io/ibmas-watsonxdata-dbt/
 repo_url: https://github.com/aseelert/ibmas-watsonxdata-dbt
 repo_name: aseelert/ibmas-watsonxdata-dbt
-copyright: Independent technical workshop for IBM watsonx.data, built outside IBM's official documentation channels. Product names and trademarks belong to their owners. Verify capabilities and entitlements with IBM before making customer commitments.
-extra_css:
-  - stylesheets/extra.css
-
-markdown_extensions:
-  - admonition
-  - attr_list
-  - md_in_html
-  - tables
-  - footnotes
-  - toc: {permalink: true, title: "On this page:"}
-  - pymdownx.details
-  - pymdownx.highlight: {anchor_linenums: true}
-  - pymdownx.inlinehilite
-  - pymdownx.tabbed: {alternate_style: true}
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
-exclude_docs: |
-  watsonxdata_sql_demo.sql
+copyright: >
+  Independent technical workshop for IBM watsonx.data, built and maintained outside
+  IBM's official documentation channels. Product names, logos, and trademarks belong
+  to their respective owners. Verify capabilities, editions, and entitlements with
+  IBM before making customer commitments.
 
 theme:
   name: material
@@ -54,19 +37,18 @@ theme:
       toggle: {icon: material/weather-sunny, name: Light mode}
   font: {text: Inter, code: JetBrains Mono}
   icon: {repo: fontawesome/brands/github}
-
 extra:
   brand: watsonx.data dbt Workshop
   product: dbt
-  version: "watsonx.data 2.x · Iceberg"
+  version: "CPD 5.3 · Presto + Spark"
   generator: false
   products:
     - name: watsonx.data dbt Workshop
-      sub: retail, four delivery paths
+      sub: retail, dbt · Spark · Kafka
       id: dbt
       url: https://aseelert.github.io/ibmas-watsonxdata-dbt/
     - name: Manufacturing Lakehouse
-      sub: dbt, IKC governance
+      sub: manufacturing, dbt · IKC
       id: lakehouse
       url: https://aseelert.github.io/ibmas-manufacturing-lakehouse-ikc/
   header_links:
@@ -74,42 +56,88 @@ extra:
       url: https://github.com/aseelert/ibmas-watsonxdata-dbt
       icon: github
 
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/configurator.js
+  - javascripts/lineage.js
+  - javascripts/troubleshooting.js
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - toc: {permalink: true, title: "On this page:"}
+  - pymdownx.details
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.inlinehilite
+  - pymdownx.snippets: {base_path: ["."], check_paths: true}
+  - pymdownx.tabbed: {alternate_style: true}
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search
+  - redirects:
+      redirect_maps:
+        # pages that were merged into the seven contract pages or into Reference
+        demo/setup.md: quickstart.md
+        demo/environment.md: requirements.md
+        demo/access.md: reference.md
+        demo/docker-services.md: reference.md
+        demo/dbt-run-findings.md: troubleshooting.md
+
+# Kept out of the site: generator input, included snippets, the stand-alone SQL demo and the (unlinked) presentation files.
+exclude_docs: |
+  snippets/
+  options.yml
+  lineage*.yml
+  explainer.yml
+  presentations/
+  watsonxdata_sql_demo.sql
+
 nav:
-  - Workshop:
-    - Overview and outcomes: index.md
-    - Which repository?: which-repo.md
-    - Lakehouse and medallion: demo/foundations.md
-    - From database to lakehouse: demo/lakehouse-basics.md
-    - "Open tables: Iceberg and Parquet": demo/open-tables.md
-    - Delivery-path decision: demo/delivery-options.md
-    - Baseline workshop: demo/setup.md
-  - Ingest and transform:
-    - Ingest to Bronze: demo/ingestion.md
-    - Reference path — dbt and Presto: demo/dbt.md
-    - Batch alternative — Spark: demo/spark.md
-    - Event alternative — Kafka, Flink, Confluent, Tableflow: demo/streaming.md
-  - Consume and operate:
-    - Serve Gold in Metabase: demo/metabase.md
-    - Orchestrate with Airflow: demo/airflow.md
-    - Validate and reconcile: demo/operations.md
-  - Lineage and governance:
-    - Lineage methods — dbt, OpenLineage, Marquez, Manta: demo/lineage.md
-    - Catalog, quality, and governance: demo/catalog-governance.md
-    - Open source and IBM platform: demo/platform-choice.md
-  - Enterprise:
-    - What IBM's packaged products add: demo/enterprise/overview.md
-    - watsonx.data Intelligence: demo/enterprise/intelligence.md
-    - watsonx.data Integration: demo/enterprise/integration.md
-    - Manta Data Lineage: demo/enterprise/manta-lineage.md
-    - Data Product Hub: demo/enterprise/data-product-hub.md
-    - Data quality and SLAs: demo/enterprise/data-quality-slas.md
-    - Confluent, Flink, and the managed alternative: demo/enterprise/confluent-vs-flink.md
-    - Cloud vs. platform vs. open source: demo/enterprise/cloud-platform-opensource.md
+  - Overview: index.md
+  - What you need: requirements.md
+  - Quick start: quickstart.md
+  - Configure: configure.md
+  - Check that it works: verify.md
+  - Stop and clean up: cleanup.md
+  - Troubleshooting: troubleshooting.md
+  - Going deeper:
+      - 1 The data and the medallion idea: demo/foundations.md
+      - 2 Bring it in: demo/ingestion.md
+      - 3 Choose how to build it: demo/delivery-options.md
+      - 4 Transform it with dbt: demo/dbt.md
+      - 5 Transform it with Spark: demo/spark.md
+      - 6 Transform it with Kafka and Flink: demo/streaming.md
+      - 7 Serve it in Metabase: demo/metabase.md
+      - 8 Orchestrate it with Airflow: demo/airflow.md
+      - 9 Check that the paths agree: demo/operations.md
+      - 10 Trace it with lineage: demo/lineage.md
+      - 11 Catalog and govern it: demo/catalog-governance.md
+      - 12 See the enterprise view: demo/platform-choice.md
+  - Enterprise (conceptual):
+      - What IBM's packaged products add: demo/enterprise/overview.md
+      - watsonx.data Intelligence: demo/enterprise/intelligence.md
+      - watsonx.data Integration: demo/enterprise/integration.md
+      - Manta Data Lineage: demo/enterprise/manta-lineage.md
+      - Data Product Hub: demo/enterprise/data-product-hub.md
+      - Data quality and SLAs: demo/enterprise/data-quality-slas.md
+      - Confluent, Flink and the managed alternative: demo/enterprise/confluent-vs-flink.md
+      - Cloud, platform or open source: demo/enterprise/cloud-platform-opensource.md
   - Reference:
-    - Access and interfaces: demo/access.md
-    - Environment setup: demo/environment.md
-    - Docker services: demo/docker-services.md
-    - Image versions: demo/image-versions.md
-    - Scripts and automation: demo/scripts.md
-    - dbt run findings: demo/dbt-run-findings.md
-    - Glossary: demo/glossary.md
+      - Services and ports: reference.md
+      - Scripts and automation: demo/scripts.md
+      - Image versions: demo/image-versions.md
+      - Naming conventions: demo/naming.md
+      - Glossary: demo/glossary.md
+      - "Background: from database to lakehouse": demo/lakehouse-basics.md
+      - "Background: open tables": demo/open-tables.md
+      - Running both demos: parallel-demos.md

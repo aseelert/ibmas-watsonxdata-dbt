@@ -1,5 +1,7 @@
 # Batch alternative — a submitted Spark application
 
+**Step 5 of 12: Transform it with Spark.** Here the same medallion build is written as a program instead of SQL files. [Apache Spark](https://spark.apache.org/docs/latest/) runs on the [watsonx.data](https://www.ibm.com/docs/en/watsonxdata) Spark engine, reads the same four CSV files and writes its own Bronze, Silver and Gold tables, so you can compare it with the [dbt](https://docs.getdbt.com/) result. You finish able to submit the job for real and to explain why two of the Gold views are created through [Presto](https://prestodb.github.io/docs/current/).
+
 This page walks the same medallion build as [dbt](dbt.md), but as a real
 PySpark program instead of compiled SQL. The application lives at
 [`03-spark/spark/load_medallion_demo.py`](https://github.com/aseelert/ibmas-watsonxdata-dbt/blob/main/03-spark/spark/load_medallion_demo.py)
@@ -13,7 +15,7 @@ engine executes it. There is no separate "application" — Presto plans and
 runs the query itself.
 
 With Spark, you write an imperative Python program. That program (plus the
-CSV inputs) is uploaded to object storage, then POSTed to the watsonx.data
+CSV inputs) is uploaded to [object storage](https://min.io/docs/minio/linux/index.html), then POSTed to the watsonx.data
 Spark engine's REST API as an **application**. The engine starts a managed
 Spark **driver** process, which plans the work and requests **executors** —
 separate processes that read partitions of data in parallel and run the
@@ -173,8 +175,7 @@ on the rows, but on *table versus view* as the materialization.
 ## How to actually run it
 
 Three explicit steps, mirroring the three phases of a submitted job: stage,
-submit, watch. `bin/demo spark` is a fourth, narrower shortcut — read the
-caveat below before relying on it as "the" run command.
+submit, watch. `bin/demo spark` runs the first two for you (see below).
 
 **1. Stage the code and data.** `scripts/03a_upload_spark_assets.py` uploads
 the Python file and the four raw CSVs into MinIO/S3, because the Spark engine
@@ -202,15 +203,14 @@ application id the submit step printed:
 python3 scripts/03c_spark_application_status.py <application-id>
 ```
 
-**The `bin/demo spark` shortcut.** This calls
-`scripts/03b_submit_spark_application.py --validate-config` — it checks that
-the local application file exists and prints the payload, but it is always a
-dry run regardless of `WXD_SPARK_DRY_RUN`. It's a good pre-flight check, not a
-substitute for step 2 above with `WXD_SPARK_DRY_RUN=false`.
+**The `bin/demo spark` shortcut.** It runs step 1 (`03a_upload_spark_assets.py`) and then step 2 (`03b_submit_spark_application.py`) in one go and passes your options on. It submits for real only when `WXD_SPARK_DRY_RUN=false` is set in `.env` (see the [full `.env` example](../configure.md#full-env-example)); the example file ships `true`, so a fresh setup prints the payload and stops. `bin/demo spark --dry-run` forces the preview.
 
 ```bash
-bin/demo spark        # validate-config only; never submits
+bin/demo spark --dry-run   # preview, never submits
+bin/demo spark             # uploads, then submits when WXD_SPARK_DRY_RUN=false
 ```
+
+After the application reaches `FINISHED`, the submit script builds the two Gold views through Presto (unless `WXD_SPARK_CREATE_VIEWS=false`).
 
 **Check the result against dbt.** Once the application reaches `FINISHED`
 (and the orchestrator has created the two Presto views), reconcile the gold
@@ -227,36 +227,7 @@ gold marts; two zero counts mean the rows are identical. See
 
 ## Flow: bronze to silver to gold, this file specifically
 
-```mermaid
-flowchart TD
-  csv["raw_customers.csv\nraw_products.csv\nraw_orders.csv\nraw_order_items.csv"]
-  upload["03a_upload_spark_assets.py\nstage code + CSVs to MinIO/S3"]
-  submit["03b_submit_spark_application.py\nPOST application to Spark engine"]
-  driver["Spark driver + executors\nload_medallion_demo.py"]
-
-  csv --> upload --> submit --> driver
-
-  driver --> b1["bronze_customers"]
-  driver --> b2["bronze_products"]
-  driver --> b3["bronze_orders"]
-  driver --> b4["bronze_order_items"]
-
-  b1 --> s1["spark_silver_customers"]
-  b2 --> s2["spark_silver_products"]
-  b3 --> s3["spark_silver_orders\n(partitioned by month)"]
-  b4 --> s4["spark_silver_order_items"]
-
-  s1 --> enr["spark_silver_sales_enriched\nINNER join, order-line grain"]
-  s2 --> enr
-  s3 --> enr
-  s4 --> enr
-
-  enr --> g1["spark_gold_daily_sales\n(physical table, status = completed)"]
-  g1 --> g2["spark_gold_category_performance\n(Presto VIEW via create_gold_views.py)"]
-  g1 --> g3["spark_gold_customer_360\n(Presto VIEW via create_gold_views.py)"]
-
-  g1 --> recon["reconcile_gold.py\ncompare to dbt gold marts"]
-```
+--8<-- "docs/snippets/spark-flow.html"
 
 ## Where this leaves the customer
 
@@ -273,3 +244,10 @@ for how this open-source composition compares to the IBM platform options.
 References: [Spark SQL and DataFrames](https://spark.apache.org/docs/latest/sql-programming-guide.html),
 [Spark data sources](https://spark.apache.org/docs/latest/sql-data-sources.html),
 and [Iceberg Spark writes](https://iceberg.apache.org/docs/latest/spark-writes/).
+
+Official documentation of the products named on this page: [Apache Kafka](https://docs.confluent.io/platform/current/overview.html), [Apache Flink](https://nightlies.apache.org/flink/flink-docs-stable/).
+
+## Where to go next
+
+Back: [Transform it with dbt](dbt.md)  
+Next: [Transform it with Kafka and Flink](streaming.md)

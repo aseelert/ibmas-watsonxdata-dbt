@@ -1,0 +1,141 @@
+# What the project uses and exactly what it was tested on. scripts/stack-doc.py writes The products in short (index.md) and Tested stack (requirements.md).
+products:
+  - name: IBM watsonx.data
+    aliases: [watsonx.data, watsonx.data software]
+    what: "A lakehouse: one place that stores your data as open files in object storage and lets several engines (SQL, Spark) work on the same tables. Here it is the software edition that runs on your own OpenShift cluster."
+    role: "Hosts everything this project writes: the Iceberg catalog iceberg_data, the Presto and Spark engines and the MinIO bucket iceberg-bucket. The repository uses it but never installs it."
+    docs: https://www.ibm.com/docs/en/watsonxdata
+  - name: Presto
+    aliases: [Presto engine]
+    what: "A fast SQL engine that reads tables where they are stored, without copying them first."
+    role: "Runs the SQL of the dbt path, the Gold views of the Spark and Confluent paths, Metabase queries and the reconciliation."
+    docs: https://prestodb.github.io/docs/current/
+  - name: Apache Spark
+    aliases: [Spark, watsonx.data Spark]
+    what: "An engine that splits a big data job into many small tasks and runs them in parallel. You write the job in Python (PySpark)."
+    role: "Second path: one PySpark job builds bronze, silver and gold. It also builds the Gold tables of the Confluent path."
+    docs: https://spark.apache.org/docs/latest/
+  - name: Apache Iceberg
+    aliases: [Iceberg]
+    what: "An open table format: ordinary Parquet files plus metadata that gives them tables, schema changes and time travel."
+    role: "The format of every table in every schema of this project."
+    docs: https://iceberg.apache.org/docs/latest/
+  - name: MinIO
+    aliases: [object storage]
+    what: "Object storage that speaks the Amazon S3 protocol: files in buckets instead of a disk."
+    role: "Holds the Iceberg files (bucket iceberg-bucket) and the CSV files the Spark and cpdctl paths read."
+    docs: https://min.io/docs/minio/linux/index.html
+  - name: dbt
+    aliases: [dbt-core, dbt Core]
+    what: "A tool that turns SQL files into tables. You write a SELECT per table; dbt runs them in the right order and runs tests on the result."
+    role: "The reference path: loads the four CSV files as seeds and builds bronze, silver and gold with 34 tests."
+    docs: https://docs.getdbt.com/
+  - name: dbt-watsonx-presto
+    aliases: [dbt adapter, watsonx_presto]
+    what: "The plug-in that lets dbt talk to Presto on watsonx.data."
+    role: "Connects dbt to the Presto engine with your API key and instance id."
+    docs: https://docs.getdbt.com/docs/core/connect-data-platform/watsonx-presto-setup
+  - name: cpdctl
+    aliases: [cpd-cli, native ingestion]
+    what: "IBM's command line tool for Cloud Pak for Data and watsonx.data."
+    role: "Fourth path: starts watsonx.data native ingestion jobs that load the CSV files into raw tables."
+    docs: https://github.com/IBM/cpdctl
+  - name: Apache Kafka
+    aliases: [Kafka, Confluent Platform, Confluent]
+    what: "A log of messages that programs write to and read from, in order and in real time. Confluent Platform is the distribution used here."
+    role: "Third path: a script sends the CSV rows as messages into Kafka topics."
+    docs: https://docs.confluent.io/platform/current/overview.html
+  - name: Schema Registry
+    aliases: [Confluent Schema Registry]
+    what: "A small service that stores the exact shape (schema) of every message, so writers and readers agree."
+    role: "Stores the Avro schemas of the raw topics."
+    docs: https://docs.confluent.io/platform/current/schema-registry/index.html
+  - name: Apache Flink
+    aliases: [Flink]
+    what: "An engine that processes a stream of messages continuously and can write the result to tables."
+    role: "Cleans the topics with Flink SQL and writes the Silver Iceberg tables of the Confluent path."
+    docs: https://nightlies.apache.org/flink/flink-docs-stable/
+  - name: Kafbat UI
+    aliases: [Kafbat]
+    what: "A web page to look at Kafka topics and messages."
+    role: "Lets you see the raw and silver topics of the Confluent path."
+    docs: https://github.com/kafbat/kafka-ui
+  - name: IBM DataStage
+    aliases: [DataStage]
+    what: "IBM's visual tool for building data flows by drawing them instead of writing code."
+    role: "Fifth path: five flows read dbt_demo_raw and write bronze, silver and gold. It is also the alternative Gold engine of the Confluent path."
+    docs: https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x
+  - name: Apache Airflow
+    aliases: [Airflow]
+    what: "A scheduler that runs steps in a fixed order and on a timetable, and shows each run."
+    role: "Runs the dbt path and the Spark path every hour (two DAGs)."
+    docs: https://airflow.apache.org/docs/
+  - name: Metabase
+    what: "A dashboard tool: you ask questions of the data and get charts, without writing code."
+    role: "Shows the daily revenue of the dbt, Spark and Confluent paths next to each other."
+    docs: https://www.metabase.com/docs/latest/
+  - name: OpenLineage
+    aliases: []
+    what: "OpenLineage is an open standard for reporting which data a job read and wrote. Marquez is the web page that collects and draws those reports."
+    role: "dbt and Spark runs send lineage events to Marquez, which draws the table graph."
+    docs: https://openlineage.io/docs/
+  - name: Marquez
+    what: "The open source server and web page that store OpenLineage events and draw them as a graph."
+    role: "Runtime lineage of the dbt and Spark runs (local container; Spark reports to an in-cluster Marquez)."
+    docs: https://marquezproject.github.io/marquez/
+  - name: OpenMetadata
+    what: "A catalog: a searchable inventory of your tables, owners, glossary terms and lineage."
+    role: "Ingests the watsonx.data tables, the Metabase dashboards and the dbt artifacts."
+    docs: https://docs.open-metadata.org/
+  - name: IBM Knowledge Catalog
+    aliases: [IKC, watsonx.data intelligence, Knowledge Catalog]
+    what: "IBM's governance catalog: business terms, data classes and rules that describe and protect data."
+    role: "bin/demo governance provisions the governance model (categories, terms, classifications, data classes, rules) there."
+    docs: https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x
+  - name: PostgreSQL
+    aliases: [Postgres, Crunchy]
+    what: "A widely used open source database."
+    role: "Stores the metadata of Metabase, Airflow and Marquez locally, and an optional reporting copy of the dbt Gold tables on the cluster."
+    docs: https://www.postgresql.org/docs/
+tested:
+  host:
+    computer: MacBook Pro (Mac16,5)
+    processor: Apple M4 Max, 14 (10 Performance and 4 Efficiency)
+    memory: 36 GB
+    os: macOS 26.6.2 (arm64)
+  runtime:
+    name: OrbStack
+    docker: 29.8.2
+    compose: 5.5.0
+    resources: 14 CPUs and 16 GB memory available to containers
+  date: '2026-12-16'
+  external:
+  - name: IBM Software Hub / Cloud Pak for Data on OpenShift
+    version: 5.3.x (the earlier run notes name wkc 5.3.23; exact release not pinned in code)
+    role: The platform that hosts watsonx.data, IBM Knowledge Catalog and DataStage. Not started by this repository.
+    docs: https://www.ibm.com/docs/en/software-hub/5.3.x
+  - name: IBM watsonx.data (software edition)
+    version: version not pinned in code
+    role: Presto engine, Spark engine, Iceberg catalog iceberg_data and the MinIO bucket iceberg-bucket.
+    docs: https://www.ibm.com/docs/en/watsonxdata
+  compose_files:
+  - docker-compose.yml
+  - 02-metabase/compose.yaml
+  - 04-confluent-streaming/confluent/docker-compose.yml
+  - 06-openlineage-marquez/openlineage-marquez/docker-compose.yml
+  - 07-openmetadata/openmetadata/docker-compose.yml
+  requirements:
+  - requirements.txt
+  - 05-airflow/airflow/requirements.txt
+  env_file: .env.example
+  extra:
+  - name: Python
+    version: 3.11 (.python-version)
+  - name: cpdctl
+    version: not pinned (only for bin/demo ingest)
+  - name: oc (OpenShift CLI)
+    version: not pinned
+  - name: Flink image
+    version: wxd-flink:2.3 built from flink:2.3.0-scala_2.12
+  - name: Airflow image
+    version: apache/airflow 3.3.2, built locally from 05-airflow/airflow/Dockerfile (docker-compose.yml build)

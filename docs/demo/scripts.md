@@ -1,5 +1,7 @@
 # Scripts and automation
 
+**Reference.** `bin/demo` is the one command you use; behind it sit many small scripts. This page lists what each one does, and whether it only reads or also changes things. Use it when you want to know what a command will do before you run it. The values the scripts read are in the [full .env example](../configure.md#full-env-example).
+
 The repository is a runnable demo, not just a slide deck. This page explains
 the scripts in execution order and distinguishes safe validation commands from
 operations that create or remove resources. It is organized by directory
@@ -9,25 +11,13 @@ because the demo itself is organized that way: `01-dbt/`, `02-metabase/`,
 workshop path, plus a root `scripts/` folder of setup and operations helpers
 that every path shares.
 
-```mermaid
-flowchart LR
-    A[bin/demo] --> B[root scripts/]
-    B --> C[01-dbt]
-    B --> D[02-metabase]
-    B --> E[03-spark]
-    B --> F[04-confluent-streaming]
-    F --> G[05-airflow]
-    C --> H[06-openlineage-marquez]
-    C --> I[07-openmetadata]
-    C --> J[08-governance]
-    K[09-agent-tools] -.->|reads state, changes nothing| C
-```
+--8<-- "docs/snippets/scripts-map.html"
 
 !!! warning "Verify with IBM"
     This page documents the workshop's own automation, not an IBM-supported
     product CLI. None of the naming, flag conventions, or script boundaries
     below should be read as an IBM product interface — verify anything you
-    plan to reuse against a supported watsonx.data or Cloud Pak for Data
+    plan to reuse against a supported [watsonx.data](https://www.ibm.com/docs/en/watsonxdata) or Cloud Pak for Data
     release.
 
 ## The supported entry point
@@ -38,20 +28,20 @@ and shields attendees from folder details until they need to inspect them.
 | Command | What it does | Changes data or services? |
 | --- | --- | --- |
 | `bin/demo doctor` | Read-only check of `.env`, connection JSON, CA cert, token expiry and Docker, with the exact fix for each problem | No; read-only. Run it when something fails or before an agent starts work |
-| `bin/demo ikc [setup\|verify]` | Creates or adopts the CPD project, the watsonx.data Presto connection (project and Platform assets catalog), the data source definition, the metadata import and the metadata enrichment, then runs the import and enrichment. Idempotent: objects are looked up by name and only missing ones are created; old names are renamed in place. Use `--dry-run` first, `--run` to re-run the jobs. Wraps `scripts/06c_provision_cpd_fabric.py` | Yes; creates objects in CPD |
 | `bin/demo governance` | Provisions the IKC governance model (categories, classifications, business terms, data classes, rules) in CPD, one artifact at a time in dependency order. Wraps `scripts/06b_provision_ikc_governance.py`; use `--verify-only` or `--dry-run` first | Yes; creates and publishes artifacts in IKC |
+| `bin/demo ikc [setup\|verify]` | Creates or adopts the CPD project, the Presto connection, the data source definition, a metadata import of the Gold schema and a metadata enrichment, by name and idempotently. Wraps `scripts/06c_provision_cpd_fabric.py` (run with `.venv/bin/python`); `--dry-run` shows the plan, `--run` re-runs the import and enrichment jobs, `--schemas` sets the imported schemas. See [Catalog and governance](catalog-governance.md#project-connection-import-and-enrichment-bin-demo-ikc) | `setup`: yes, creates objects in Software Hub and refreshes the connection's API key. `verify`: no, read-only |
 | `bin/demo setup` | Refreshes `.env`: CPD login, API key, bearer token, derived endpoints/certs | Yes; writes local configuration and may use `oc`. **Run this first, every session** — the bearer token and login are short-lived, so `setup` is designed to be safe and cheap to re-run before anything else |
-| `bin/demo dbt build` | Runs the dbt reference transformation and tests | Yes; creates/updates Iceberg relations |
-| `bin/demo spark` | Uploads assets, then submits the Spark medallion job, waits for `FINISHED`, and builds the two Gold Presto views | Yes, **if** `WXD_SPARK_DRY_RUN=false` in `.env` (the checked-in `.env.example` defaults it to `true`, i.e. preview-only, until you flip it). Pass `--dry-run` or `--validate-config` on the command to force a preview regardless of `.env` |
-| `bin/demo ingest` | Runs the cpdctl native-ingestion path (raw only, no bronze/silver/gold) | Yes; writes raw Iceberg tables. Pass `--wait` to block until the batch finishes |
-| `bin/demo streaming` | Confluent (Kafka/Flink/Iceberg) stack. No args = full bring-up (`--all`); pass `--silver` / `--gold` / `--status` / `--reset` / `--stop` to target one stage | Depends on the stage — see [Confluent streaming](#confluent-streaming) below |
+| `bin/demo dbt build` | Runs the [dbt](https://docs.getdbt.com/) reference transformation and tests | Yes; creates/updates [Iceberg](https://iceberg.apache.org/docs/latest/) relations |
+| `bin/demo spark` | Uploads assets, then submits the [Spark](https://spark.apache.org/docs/latest/) medallion job, waits for `FINISHED`, and builds the two Gold [Presto](https://prestodb.github.io/docs/current/) views | Yes, **if** `WXD_SPARK_DRY_RUN=false` in `.env` (the checked-in `.env.example` defaults it to `true`, i.e. preview-only, until you flip it). Pass `--dry-run` or `--validate-config` on the command to force a preview regardless of `.env` |
+| `bin/demo ingest` | Runs the [cpdctl](https://github.com/IBM/cpdctl) native-ingestion path (raw only, no bronze/silver/gold) | Yes; writes raw Iceberg tables. Pass `--wait` to block until the batch finishes |
+| `bin/demo streaming` | [Confluent](https://docs.confluent.io/platform/current/overview.html) (Kafka/Flink/Iceberg) stack. No args = full bring-up (`--all`); pass `--silver` / `--gold` / `--status` / `--reset` / `--stop` to target one stage | Depends on the stage — see [Confluent streaming](#confluent-streaming) below |
 | `bin/demo query` | Reads the dbt Gold marts | No; read-only queries |
 | `bin/demo validate` | Compares available Gold outputs across dbt/Spark/Confluent; skips (does not fail) any path that hasn't been built yet | No; read-only queries |
 | `bin/demo reset --dry-run` | Shows what a reset would remove | No |
-| `bin/demo metabase` | Starts the local Metabase compose stack | Yes; starts containers |
-| `bin/demo airflow` | Starts the Airflow stack | Yes; starts containers |
-| `bin/demo lineage` | Starts Marquez | Yes; starts containers |
-| `bin/demo catalog` | Starts OpenMetadata and runs catalog ingestion | Yes; starts containers and writes metadata |
+| `bin/demo metabase` | Legacy alias of `bin/demo docker start metabase` | Yes; starts containers |
+| `bin/demo airflow` | Legacy alias of `bin/demo docker start airflow` | Yes; starts containers |
+| `bin/demo lineage` | Legacy alias of `bin/demo docker start lineage` | Yes; starts containers |
+| `bin/demo catalog` | Starts [OpenMetadata](https://docs.open-metadata.org/) and runs catalog ingestion | Yes; starts containers and writes metadata |
 
 `bin/demo setup`, `spark`, `ingest`, `streaming`, `query`, `validate`, and
 `reset` all forward any extra arguments to the underlying script — e.g.
@@ -60,11 +50,31 @@ dbt,spark` — so the raw `scripts/03b_...`, `04-confluent-streaming/...`, or
 `scripts/reconcile_gold.py` invocations below are rarely needed directly;
 reach for `bin/demo` first.
 
+## What `bin/demo` checks before it runs
+
+Most commands check your settings first, so that a stale file does not cost you minutes. Each check is a warning, not an error: the ones that matter pause for 5 seconds so a person or an agent notices, and then the command carries on. The table says what you see and what happens. Set `WXD_SKIP_PREFLIGHT=1` to silence all of them; the file layout is in the [full .env example](../configure.md#full-env-example).
+
+| Situation | What happens |
+|---|---|
+| `watsonx_data/instance_details.json` is missing | Stops with the exact place in the user interface to export it from. `.env` is not touched. In a terminal, an empty `.env` starts a guided wizard instead |
+| The JSON is there but old (engine host or instance id differ from the live cluster) | Warns, shows both values, pauses 5 s and advises `bin/demo setup --overwrite`. With `--overwrite` the live cluster values replace the old JSON values. Needs an `oc` session |
+| The JSON is missing but `oc` is logged in | `bin/demo setup` builds the JSON from the cluster (engine route, instance id, CA chain) and says so. Re-export it from the user interface any time to replace it |
+| `.env` is missing, empty or copied from `.env.example` | Setup fills in what it can. A placeholder `WXD_OC_PASSWORD` is reported clearly instead of failing inside `oc login` |
+| `WXD_CPD_PASSWORD` is a placeholder or differs from the cluster secret | It is read from the cluster, and a changed value is flagged |
+| The Cloud Pak admin cannot log in (401) | If `oc` is logged in and the secret holds another password, setup retries with it and fixes `.env`. Otherwise it lists the likely causes and pauses |
+| `WXD_HOST`, `WXD_INSTANCE_ID` or `WXD_API_KEY` is empty or a placeholder when you run `bin/demo dbt` | Warns with the fix (`bin/demo setup`) and pauses 5 s |
+| `certs/watsonxdata-ca.pem` is missing when you run dbt | Warns and pauses 5 s |
+| Docker is not running | A hint only; Docker is needed for [Metabase](https://www.metabase.com/docs/latest/), [Marquez](https://marquezproject.github.io/marquez/), [Airflow](https://airflow.apache.org/docs/), OpenMetadata and streaming, not for dbt, Spark or ingestion |
+| `bin/demo spark`, `ingest`, `query`, `validate`, `reset`, `streaming`, `governance`, `ikc` | The same `.env`, JSON and certificate checks run first |
+| `--dry-run` and the summary at the end of setup | Passwords, tokens and keys are masked |
+
+Running setup against another env file can invalidate the key in your real `.env`; see [Troubleshooting](../troubleshooting.md). The read-only command `bin/demo doctor` runs the same checks without changing anything.
+
 ## Environment and authentication
 
 | Script | Purpose | When to use it |
 | --- | --- | --- |
-| `scripts/00a_prepare_watsonx_env.py` | Builds or refreshes the local `.env`, derives endpoints, manages certificate material, and can use `oc` for discovery. Also warns (non-fatally) about a stale connection JSON and about Docker not running; see [dbt run findings](dbt-run-findings.md) | First setup and when cluster configuration changes |
+| `scripts/00a_prepare_watsonx_env.py` | Builds or refreshes the local `.env`, derives endpoints, manages certificate material, and can use `oc` for discovery. Also warns (non-fatally) about a stale connection JSON and about Docker not running; see [Troubleshooting](../troubleshooting.md) | First setup and when cluster configuration changes |
 | `scripts/00b_get_token.py` | Validates/refreshes the API-token path needed by services such as Spark | At the start of a working session or when a token expires |
 | `scripts/check_hosts.py` | Read-only check that every required cluster hostname is in `/etc/hosts`, resolves to the expected bastion IP, and is TCP-reachable | Whenever "connection refused" errors are hard to diagnose, or right after a new laptop is set up |
 | `scripts/refresh_token.py` | Fetches a fresh CPD bearer token (`WXD_SPARK_BEARER_TOKEN`, ~12-hour lifetime) using the already-stored username and API key, and writes it back to `.env`; `--check` only decodes and prints the current expiry | When a Spark submission starts failing with an auth error, or before a long working session |
@@ -79,7 +89,7 @@ downloaded connection JSON files out of Git.
 `check_hosts.py` and `refresh_token.py` read every host, IP, and domain from
 environment variables rather than hardcoding this workshop's own cluster, so
 they work unmodified against a different environment — see
-[Environment setup](environment.md) for the full `.env` contract.
+the [full .env example](../configure.md#full-env-example) for the `.env` contract.
 
 ## Reference dbt path
 
@@ -106,7 +116,7 @@ runs.
 
 The Python application is [load_medallion_demo.py](https://github.com/aseelert/ibmas-watsonxdata-dbt/blob/main/03-spark/spark/load_medallion_demo.py).
 It is not a dbt model rendered in another form: it is a submitted distributed
-application that reads assets from object storage and writes Iceberg tables.
+application that reads assets from [object storage](https://min.io/docs/minio/linux/index.html) and writes Iceberg tables.
 
 ## Ingestion, validation, and Iceberg demonstrations
 
@@ -129,13 +139,15 @@ proves.
 | Script | Purpose |
 | --- | --- |
 | `scripts/06b_provision_ikc_governance.py` | Provisions the sample governance assets when the target IBM capability is available |
+| `scripts/06c_provision_cpd_fabric.py` (`bin/demo ikc`) | Creates or adopts the project, Presto connection, data source definition, metadata import and metadata enrichment; renames objects from older names instead of recreating them |
 | `scripts/07a_prepare_openmetadata_dbt_artifacts.py` | Prepares dbt artifacts for OpenMetadata ingestion |
 | `scripts/07b_generate_lineage_docs.sh` | Generates lineage-related documentation artifacts |
 | `scripts/07c_upload_dbt_artifacts.py` | Uploads prepared dbt artifacts to the configured metadata flow |
 | `scripts/07d_apply_openmetadata_governance.py` | Applies the sample OpenMetadata governance enrichment |
 | `scripts/seed_openmetadata_tables.py` | Offline fallback that seeds OpenMetadata with the medallion table entities (database → schema → table, with columns and types) read straight from the dbt `catalog.json`, so dbt lineage has something to attach to even when Presto is unreachable for a live metadata ingestion | Mutates the OpenMetadata catalog; every write is an idempotent PUT (create-or-update) |
 | `scripts/10_configure_ikc_reporting.sh` | Configures optional IKC reporting integration |
-| `scripts/10b_provision_pg_reporting.sh` and `10c_pg_reporting.py` | Provision and load the optional PostgreSQL reporting example |
+| `scripts/10b_provision_pg_reporting.sh` and `10c_pg_reporting.py` | Provision and load the optional [PostgreSQL](https://www.postgresql.org/docs/) reporting example. `10b` also looks up or creates the CPD project (`WXD_CPD_PROJECT`, default `ibmas-dlh-medallion-project`), registers the connection `ibmas-reporting-postgres-con` and, with `--dsd`, the data source definition `ibmas-reporting-postgres-dsd`. With `--skip-cluster --skip-postgres` it runs CPD-only and does not need the Crunchy operator |
+| `scripts/datastage/create_medallion_flows_v2.py` | Builds the five DataStage flow files, posts them to the project and with `--run` compiles and runs them in order (`--build`, `--create`, `--run`, `--verify`). The project (`WXD_CPD_PROJECT`) and connection (`WXD_CPD_CONNECTION`) are looked up by name, so a rebuilt cluster needs no edit; `WXD_DATASTAGE_PROJECT_ID` and `WXD_DATASTAGE_CONNECTION_ID` are optional overrides. If they are not found it stops with "run: bin/demo ikc setup". Before each flow runs, its target tables are dropped and recreated through Presto |
 | `scripts/report_dbt_to_databand.py` | Optional: reports a completed dbt run's `manifest.json`/`run_results.json` (already sitting in `target/` after a normal `dbt run`) to a Databand tenant, using Databand's Airflow-independent core tracking SDK | Read-only against this repo; sends the run report to an external Databand tenant. Run it right after `scripts/02_dbt_env.sh run`/`test` |
 
 `report_dbt_to_databand.py` exists because the Airflow-level Databand
@@ -174,7 +186,7 @@ just your own workshop run.
 
 | Script | Purpose | Read-only or mutates? |
 | --- | --- | --- |
-| `scripts/cpd_maintenance.sh` | Graceful shutdown/restart of the Cloud Pak for Data services on OpenShift that back this demo (watsonx.data, IBM Knowledge Catalog, DataStage): `status`/`verify` report health, while `restart`/`shutdown`/`startup`/`prepare-upgrade`/`resume-upgrade`/`drain-node`/`uncordon-node` change cluster state | `status` and `verify` are read-only; every other action calls `oc patch`/`oc apply`/node drain commands. Always run `prepare-upgrade --dry-run` first |
+| `scripts/cpd_maintenance.sh` | Graceful shutdown/restart of the Cloud Pak for Data services on OpenShift that back this demo (watsonx.data, IBM Knowledge Catalog, [DataStage](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x)): `status`/`verify` report health, while `restart`/`shutdown`/`startup`/`prepare-upgrade`/`resume-upgrade`/`drain-node`/`uncordon-node` change cluster state | `status` and `verify` are read-only; every other action calls `oc patch`/`oc apply`/node drain commands. Always run `prepare-upgrade --dry-run` first |
 | `scripts/reduce_postgres_cpu.sh` | Lowers the CPU request on five EDB PostgreSQL clusters backing IKC/lakehouse services, to free capacity on a constrained cluster | Mutates; logs into OpenShift and runs `oc patch` against each `clusters.postgresql.k8s.enterprisedb.io` resource |
 
 !!! warning "Verify with IBM"
@@ -204,34 +216,27 @@ bundled sample e-commerce dataset, and the BI-lineage story would be empty.
 
 ## Confluent streaming
 
-The Confluent path is Kafka → Flink → Iceberg, with a Spark or DataStage job
+The Confluent path is Kafka → [Flink](https://nightlies.apache.org/flink/flink-docs-stable/) → Iceberg, with a Spark or DataStage job
 building gold. `04-confluent-streaming/confluent/start.sh` is the entry point;
-everything else in `confluent/scripts/` and `confluent/spark/` is invoked by
+everything else in `04-confluent-streaming/confluent/scripts/` and `confluent/spark/` is invoked by
 it or runnable standalone for teaching a single stage in isolation. See
 [Streaming](streaming.md) for the conceptual walkthrough.
 
-```mermaid
-flowchart LR
-    csv[raw_*.csv seeds] -->|ingest_csv_to_kafka.py| kafka[Kafka topics]
-    kafka -->|Flink SQL via submit-flink.sh| silver[confluent_demo_silver]
-    silver -->|submit_confluent_gold.py + confluent_gold.py| gold[confluent_demo_gold]
-    silver -->|create_datastage_flow.py, alt engine| gold
-    gold -->|create_gold_views.py| views[Presto views]
-```
+--8<-- "docs/snippets/scripts-confluent.html"
 
 | Script | Purpose | Read-only or mutates? |
 | --- | --- | --- |
 | `confluent/start.sh` | Single argument-driven orchestrator for the whole stack: `--all` (default) brings up the virtualenv, builds the Flink image, starts the 7 containers, creates topics, and seeds the 4 CSVs into Kafka; `--stack` starts only the containers; `--silver` runs the Flink silver pipeline; `--gold` builds the gold marts (`--engine spark\|datastage`); `--status` reports health/topic counts read-only; `--reset` tears the stack down (calls `scripts/11_reset_demo.sh --confluent`); `--stop` stops containers without deleting volumes | Depends on the action: `--status` is read-only; `--all`/`--stack`/`--silver`/`--gold`/`--reset`/`--stop` all mutate containers, topics, or Iceberg tables. Supports `--dry-run` and `-y`/`--yes` on every action |
-| `confluent/scripts/create-topics.sh` | Idempotently creates the 8 demo Kafka topics (4 `raw_*` + 4 `silver_*`); the broker has auto topic-creation turned off on purpose | Mutates the Kafka cluster (creates topics if missing) |
-| `confluent/scripts/ingest_csv_to_kafka.py` | Reads the 4 seed CSVs and produces each row to Kafka as Avro, governed by a schema registered in Confluent Schema Registry (one `<topic>-value` subject per topic, from the `.avsc` contracts in `confluent/schemas/`) | Mutates; produces messages to Kafka and registers schemas |
-| `confluent/scripts/expose_minio_route.sh` | One-time setup that creates an OpenShift Route for the watsonx.data MinIO service, registers the matching `/etc/hosts` entry, and writes `WXD_OBJECT_STORE_ENDPOINT` to `.env`, so Docker containers can read/write the real Iceberg bucket without an `oc port-forward` tunnel | Mutates; creates an OpenShift Route and edits local `/etc/hosts` and `.env` |
-| `confluent/scripts/prep_iceberg_schemas.py` | Two phases selected by `--phase`: `schema` creates the Confluent silver and gold Iceberg schemas in watsonx.data via Presto before Flink starts; `register` queries the Iceberg REST catalog for each silver table's current metadata location and calls Presto's `register_table` procedure so the table becomes visible in watsonx.data | Mutates; issues `CREATE SCHEMA` and `CALL … register_table(...)` via Presto |
-| `confluent/scripts/submit-flink.sh` | Renders `.env`-driven placeholders (object-store endpoint, schema registry URL, schema name) into `silver_jobs.sql`, waits for the Flink JobManager and SQL Gateway, cancels any already-running `confluent-silver-*` job, and submits the rendered SQL | Mutates; submits (and can cancel) Flink jobs |
-| `confluent/scripts/submit_confluent_gold.py` | POSTs `confluent/spark/confluent_gold.py` to the watsonx.data Spark engine, using the same REST/auth pattern as `scripts/03b_submit_spark_application.py`; after the app finishes, it calls `scripts/create_gold_views.py` to add the two view marts, unless `--no-views` is passed | Dry-run capable (`--dry-run`); otherwise mutates by submitting a Spark application and creating Presto views |
-| `confluent/scripts/create_datastage_flow.py` | The DataStage alternative gold engine: loads a parameterized flow template (`confluent/datastage/confluent_gold_flow.json`), substitutes `.env`-driven values, and can create/compile/run the flow via the CP4D DataStage REST API | Dry-run by default; `--apply` (and optionally `--run`) mutate the CP4D project by creating/compiling/running a DataStage flow. Requires a live DataStage service — there is no way to validate the POST offline |
+| `04-confluent-streaming/confluent/scripts/create-topics.sh` | Idempotently creates the 8 demo Kafka topics (4 `raw_*` + 4 `silver_*`); the broker has auto topic-creation turned off on purpose | Mutates the Kafka cluster (creates topics if missing) |
+| `04-confluent-streaming/confluent/scripts/ingest_csv_to_kafka.py` | Reads the 4 seed CSVs and produces each row to Kafka as Avro, governed by a schema registered in [Confluent Schema Registry](https://docs.confluent.io/platform/current/schema-registry/index.html) (one `<topic>-value` subject per topic, from the `.avsc` contracts in `confluent/schemas/`) | Mutates; produces messages to Kafka and registers schemas |
+| `04-confluent-streaming/confluent/scripts/expose_minio_route.sh` | One-time setup that creates an OpenShift Route for the watsonx.data MinIO service, registers the matching `/etc/hosts` entry, and writes `WXD_OBJECT_STORE_ENDPOINT` to `.env`, so Docker containers can read/write the real Iceberg bucket without an `oc port-forward` tunnel | Mutates; creates an OpenShift Route and edits local `/etc/hosts` and `.env` |
+| `04-confluent-streaming/confluent/scripts/prep_iceberg_schemas.py` | Two phases selected by `--phase`: `schema` creates the Confluent silver and gold Iceberg schemas in watsonx.data via Presto before Flink starts; `register` queries the Iceberg REST catalog for each silver table's current metadata location and calls Presto's `register_table` procedure so the table becomes visible in watsonx.data | Mutates; issues `CREATE SCHEMA` and `CALL … register_table(...)` via Presto |
+| `04-confluent-streaming/confluent/scripts/submit-flink.sh` | Renders `.env`-driven placeholders (object-store endpoint, schema registry URL, schema name) into `silver_jobs.sql`, waits for the Flink JobManager and SQL Gateway, cancels any already-running `confluent-silver-*` job, and submits the rendered SQL | Mutates; submits (and can cancel) Flink jobs |
+| `04-confluent-streaming/confluent/scripts/submit_confluent_gold.py` | POSTs `confluent/spark/confluent_gold.py` to the watsonx.data Spark engine, using the same REST/auth pattern as `scripts/03b_submit_spark_application.py`; after the app finishes, it calls `scripts/create_gold_views.py` to add the two view marts, unless `--no-views` is passed | Dry-run capable (`--dry-run`); otherwise mutates by submitting a Spark application and creating Presto views |
+| `04-confluent-streaming/confluent/scripts/create_datastage_flow.py` | The DataStage alternative gold engine: loads a parameterized flow template (`confluent/datastage/confluent_gold_flow.json`), substitutes `.env`-driven values, and can create/compile/run the flow via the CP4D DataStage REST API | Dry-run by default; `--apply` (and optionally `--run`) mutate the CP4D project by creating/compiling/running a DataStage flow. Requires a live DataStage service — there is no way to validate the POST offline |
 | `confluent/spark/confluent_gold.py` | The PySpark job itself: reads the Flink-written `confluent_demo_silver` tables and writes the physical `confluent_gold_daily_sales` table (the two view marts are added afterward, through Presto, by `create_gold_views.py`) | Mutates Iceberg; runs on the watsonx.data Spark engine, not on a workstation |
 
-`confluent/scripts/submit_confluent_gold.py` and
+`04-confluent-streaming/confluent/scripts/submit_confluent_gold.py` and
 `confluent/spark/confluent_gold.py` need `create_gold_views.py` for the same
 reason `03b_submit_spark_application.py` does not create views itself: a
 Spark-created view is a Hive view, and watsonx.data's Presto engine cannot
@@ -242,7 +247,7 @@ read Hive views.
 The two DAGs under `05-airflow/airflow/dags/` are not scripts you run
 directly — they are Airflow DAG definitions that Airflow schedules and
 executes when the [Airflow](airflow.md) stack is started with
-`bin/demo airflow`.
+`bin/demo docker start airflow`.
 
 | DAG file | Purpose | Read-only or mutates? |
 | --- | --- | --- |
@@ -259,7 +264,7 @@ Spark DAG); nothing cluster-specific is hardcoded in the DAG files themselves.
 it is single-purpose plumbing for this stack) and the OCP installer below
 implement the runtime-lineage view described in [Lineage methods](lineage.md).
 
-!!! note "Why watsonx_presto needs a runtime patch for OpenLineage"
+!!! note "Why [watsonx_presto](https://docs.getdbt.com/docs/core/connect-data-platform/watsonx-presto-setup) needs a runtime patch for [OpenLineage](https://openlineage.io/docs/)"
     The `openlineage-dbt` library's internal `Adapter` enum only covers adapters
     it explicitly supports — `trino`, `bigquery`, `snowflake`, etc. The
     `watsonx_presto` dbt adapter is not in that list, so without intervention
@@ -314,8 +319,13 @@ against a shared cluster with no data-safety caveat at all.
 
 ---
 
-Related pages: [Environment setup](environment.md) for the `.env` contract
+Related pages: the [full .env example](../configure.md#full-env-example) for the `.env` contract
 these scripts read from, [Platform choice](platform-choice.md) for how the
 open-source composition documented here compares to the IBM platform option,
 and [Lineage methods](lineage.md) for how the OpenLineage/Marquez and
 OpenMetadata passes fit together.
+
+## Where to go next
+
+Back: [Services and ports](../reference.md)  
+Next: [Image versions](image-versions.md)

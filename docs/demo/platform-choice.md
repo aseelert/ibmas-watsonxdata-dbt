@@ -1,5 +1,7 @@
 # Open source and IBM platform
 
+**Step 12 of 12: See the enterprise view.** Everything so far was built from open-source parts. This last step of the walkthrough asks what IBM's own products would change, and who would run what. You finish able to compare the two without claiming that one replaces every part. IBM statements follow the Software Hub 5.4.x documentation; verify entitlements with IBM before you promise anything.
+
 The workshop deliberately makes the open-source composition visible. It is a
 useful architecture for learning and selective adoption, but each service also
 adds deployment, upgrade, identity, monitoring, metadata, and support
@@ -10,13 +12,13 @@ an assertion that one product replaces every component.
 
 | Concern | Open-source workshop composition | IBM platform option on Software Hub 5.4.x |
 | --- | --- | --- |
-| Open lakehouse | Iceberg tables, object storage, Presto, Spark | watsonx.data 2.4.0 lakehouse service |
-| Batch integration | dbt SQL and custom Spark applications | watsonx.data integration 2.4.0; DataStage for graphical batch/real-time flows |
-| Streaming integration | Kafka, Schema Registry, self-managed Flink | watsonx.data integration capabilities; assess the required component and entitlement |
-| Orchestration | Airflow | Platform or external orchestration according to the delivery design |
-| Runtime lineage | OpenLineage events and Marquez | Can coexist; not a claim of feature equivalence |
+| Open lakehouse | [Iceberg](https://iceberg.apache.org/docs/latest/) tables, [object storage](https://min.io/docs/minio/linux/index.html), [Presto](https://prestodb.github.io/docs/current/), [Spark](https://spark.apache.org/docs/latest/) | [watsonx.data](https://www.ibm.com/docs/en/watsonxdata) 2.4.0 lakehouse service |
+| Batch integration | [dbt](https://docs.getdbt.com/) SQL and custom Spark applications | watsonx.data integration 2.4.0; [DataStage](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x) for graphical batch/real-time flows |
+| Streaming integration | [Kafka](https://docs.confluent.io/platform/current/overview.html), [Schema Registry](https://docs.confluent.io/platform/current/schema-registry/index.html), self-managed [Flink](https://nightlies.apache.org/flink/flink-docs-stable/) | watsonx.data integration capabilities; assess the required component and entitlement |
+| Orchestration | [Airflow](https://airflow.apache.org/docs/) | Platform or external orchestration according to the delivery design |
+| Runtime lineage | [OpenLineage](https://openlineage.io/docs/) events and [Marquez](https://marquezproject.github.io/marquez/) | Can coexist; not a claim of feature equivalence |
 | Business/impact lineage | Separately composed scanner/catalog process | Manta Data Lineage with related governance services |
-| Catalog and governance | OpenMetadata plus local processes | watsonx.data intelligence 2.4.0 and IBM Knowledge Catalog capabilities |
+| Catalog and governance | [OpenMetadata](https://docs.open-metadata.org/) plus local processes | watsonx.data intelligence 2.4.0 and IBM Knowledge Catalog capabilities |
 | Data quality | dbt tests and separately composed validation | watsonx.data intelligence quality capabilities; DataStage Enterprise Plus quality functions where entitled |
 
 ## Streaming, compared the same way
@@ -84,29 +86,7 @@ watsonx.data, or plain Kafka for Confluent/Event Streams, changes who patches,
 scales, and supports the system — it does not change what a consumer of that
 contract can rely on.
 
-```mermaid
-flowchart TB
-    subgraph Lakehouse["Lakehouse contract: an Iceberg table on object storage, queryable via Presto/Spark"]
-        L1["Open source\nPresto + Iceberg + MinIO\n(this workshop)"]
-        L2["Platform\nwatsonx.data on Software Hub"]
-        L3["Cloud\nwatsonx.data SaaS"]
-    end
-    subgraph Streaming["Streaming contract: an ordered, replayable Kafka-protocol event log"]
-        S1["Open source\nApache Kafka + Apache Flink\n(what this workshop composes)"]
-        S2["Platform\nConfluent Platform, or IBM Event Streams\non Cloud Pak for Integration"]
-        S3["Cloud\nConfluent Cloud, or IBM Event Streams\non IBM Cloud"]
-    end
-
-    L1 -. "same Iceberg table contract" .- L2 -. "same Iceberg table contract" .- L3
-    S1 -. "same Kafka wire protocol" .- S2 -. "same Kafka wire protocol" .- S3
-
-    style L1 fill:#fdf2e3,stroke:#b26a00
-    style S1 fill:#fdf2e3,stroke:#b26a00
-    style L2 fill:#eef2fb,stroke:#3f51b5
-    style S2 fill:#eef2fb,stroke:#3f51b5
-    style L3 fill:#e8f4ea,stroke:#2e7d32
-    style S3 fill:#e8f4ea,stroke:#2e7d32
-```
+--8<-- "docs/snippets/platform-contracts.html"
 
 That is the same cloud/platform/open-source axis
 [Cloud vs. platform vs. open source](enterprise/cloud-platform-opensource.md)
@@ -126,7 +106,7 @@ not synonyms for Marquez or OpenMetadata.
 
 Confirm the exact Software Hub release, installed service version, licensing,
 and entitlement in the target environment before committing to an architecture.
-The statements above use the IBM Software Hub 5.4.x documentation baseline,
+The statements above use the IBM Software Hub 5.4.x documentation baseline (the platform this workshop was tested on is 5.3.x, see [Tested stack](../requirements.md#tested-stack)),
 which lists watsonx.data, watsonx.data integration, and watsonx.data
 intelligence at version 2.4.0.
 
@@ -138,3 +118,8 @@ References: [watsonx.data](https://www.ibm.com/docs/en/software-hub/5.4.x?topic=
 [IBM Knowledge Catalog](https://www.ibm.com/docs/en/software-hub/5.4.x?topic=services-knowledge-catalog),
 [IBM Event Streams on IBM Cloud](https://cloud.ibm.com/docs/EventStreams),
 and [Confluent Cloud for Apache Flink](https://www.confluent.io/product/flink/).
+
+## Where to go next
+
+Back: [Catalog and govern it](catalog-governance.md)  
+Next: [What IBM's packaged products add](enterprise/overview.md)

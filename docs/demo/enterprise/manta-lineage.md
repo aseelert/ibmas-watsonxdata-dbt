@@ -1,6 +1,8 @@
 # Manta Data Lineage
 
-This workshop already has a lineage story: dbt's own dependency graph, plus
+**Enterprise view (conceptual).** [Marquez](https://marquezproject.github.io/marquez/) shows what ran. Manta shows what the code says should happen across many tools. Manta is not installed here and the picture below is illustrative. This page explains the difference so you can pick the right tool for the question.
+
+This workshop already has a lineage story: [dbt](https://docs.getdbt.com/)'s own dependency graph, plus
 OpenLineage events collected by Marquez, covered on the
 [lineage methods](../lineage.md) page. Manta Data Lineage is IBM's separate,
 enterprise-scale answer to the same underlying question — "where did this
@@ -53,15 +55,15 @@ their own jobs to emit lineage events.
 ## What Manta can and cannot see in this workshop's stack
 
 This repository has four independent paths from the same raw seeds to Gold —
-dbt/Presto, Spark, cpdctl, and the Kafka → Flink → Iceberg streaming stack —
-plus DataStage flows for a fifth. If Manta were pointed at this environment,
+dbt/Presto, [Spark](https://spark.apache.org/docs/latest/), [cpdctl](https://github.com/IBM/cpdctl), and the [Kafka](https://docs.confluent.io/platform/current/overview.html) → [Flink](https://nightlies.apache.org/flink/flink-docs-stable/) → [Iceberg](https://iceberg.apache.org/docs/latest/) streaming stack —
+plus [DataStage](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x) flows for a fifth. If Manta were pointed at this environment,
 its visibility would not be uniform across those paths:
 
 | Path in this workshop | What Manta would likely see | Why |
 | --- | --- | --- |
 | dbt models (`01-dbt/models/`) | Column-level SQL lineage, Raw → Bronze → Silver → Gold | dbt/SQL parsing is a mature, long-standing category of lineage scanner |
 | DataStage flows (see [DataStage docs](../../demo/foundations.md) for the medallion pattern they implement) | Column-level lineage through each DataStage stage | DataStage has a native Manta scanner and is one of its most cited integrations |
-| Kafka topics and Confluent Schema Registry | The *existence* and *schema* of each topic — cluster → topic → schema → column | Manta has a Schema Registry scanner, but a schema registry only describes what a message looks like, not what transformed it |
+| Kafka topics and [Confluent Schema Registry](https://docs.confluent.io/platform/current/schema-registry/index.html) | The *existence* and *schema* of each topic — cluster → topic → schema → column | Manta has a Schema Registry scanner, but a schema registry only describes what a message looks like, not what transformed it |
 | **Flink SQL jobs** (`04-confluent-streaming/confluent/flink/sql/`) | **Nothing** — the transformation logic itself does not appear as a lineage hop | Flink is not one of Manta's native scanners |
 | Spark job (`03-spark/spark/load_medallion_demo.py`) | Uncertain without a native, currently-listed Spark scanner | Not independently confirmed in this research pass — verify before citing |
 
@@ -115,28 +117,7 @@ job definitions, and schemas — including systems Marquez was never wired up to
 watch, and going back further in time than any runtime event log retains.
 Neither one replaces the other:
 
-```mermaid
-flowchart TB
-    subgraph Runtime["Runtime lineage (live in this repo)"]
-        direction LR
-        dbtRun["dbt run/build"] -- OpenLineage events --> Marquez["Marquez\nexecution graph"]
-        SparkRun["Spark job"] -- OpenLineage events --> Marquez
-    end
-
-    subgraph Static["Static / enterprise lineage (Manta, illustrative)"]
-        direction LR
-        dbtCode["dbt SQL models"] -- code parsing --> MantaG["Manta\nimpact graph"]
-        DSCode["DataStage flows"] -- native scanner --> MantaG
-        KafkaReg["Confluent Schema Registry"] -- schema scan --> MantaG
-        FlinkJobs["Flink SQL jobs"] -. "not natively scanned" .-> MantaG
-    end
-
-    Marquez -. "answers: what ran, when,\nwhat did it touch" .-> Business["Business question:\nis this number trustworthy?\nwhat breaks if I change it?"]
-    MantaG -. "answers: what does the code say\nshould happen, end-to-end" .-> Business
-
-    style FlinkJobs stroke-dasharray: 5 5
-    style MantaG fill:#f5f5f5
-```
+--8<-- "docs/snippets/ent-manta.html"
 
 The honest framing for a demo: this repository proves runtime lineage works,
 today, for the dbt and Spark paths, via Marquez. Manta is not something this
@@ -160,3 +141,10 @@ options more broadly.
 - [IBM watsonx.data intelligence product page](https://www.ibm.com/products/watsonx-data-intelligence)
 - [OpenLineage documentation](https://openlineage.io/docs/)
 - [Marquez documentation](https://marquezproject.ai/docs/)
+
+Official documentation of the products named on this page: [IBM watsonx.data](https://www.ibm.com/docs/en/watsonxdata), [Presto](https://prestodb.github.io/docs/current/).
+
+## Where to go next
+
+Back: [watsonx.data Integration](integration.md)  
+Next: [Data Product Hub](data-product-hub.md)

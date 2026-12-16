@@ -1,5 +1,7 @@
 # Event alternative — Kafka, Flink, Confluent, Tableflow
 
+**Step 6 of 12: Transform it with [Kafka](https://docs.confluent.io/platform/current/overview.html) and Flink.** Batch jobs ask what changed since the last run. This path asks what should happen the moment an event arrives. [Apache Kafka](https://kafka.apache.org/documentation/) carries the events, [Apache Flink](https://nightlies.apache.org/flink/flink-docs-stable/) cleans them continuously, and the results land as Iceberg tables that [Presto](https://prestodb.github.io/docs/current/) can query like any other. You finish knowing which containers run and how Silver and Gold are produced. The settings it reads are in the [full .env example](../configure.md#full-env-example).
+
 Every other path in this workshop asks "what changed since the last run?"
 This one asks "what should happen the instant this event arrives?" Batch
 (`bin/demo dbt build`, `03-spark/spark/load_medallion_demo.py`) reads a
@@ -14,12 +16,12 @@ open yourself.
 
 ## 1. Why a stream instead of a batch, and when to pick it
 
-| Decision factor | Batch (dbt / Spark) | This streaming path |
+| Decision factor | Batch ([dbt](https://docs.getdbt.com/) / [Spark](https://spark.apache.org/docs/latest/)) | This streaming path |
 | --- | --- | --- |
 | Trigger | A scheduled run or a manual command reads whatever is there | A Flink job reacts to each Kafka message as it arrives |
 | Freshness | Minutes to a day, whatever the schedule is | Continuous, bounded mainly by the 30-second checkpoint interval below |
 | What "recovery" means | Re-run from the retained raw seed/source | Replay a Kafka topic from an offset, or restore Flink from its last checkpoint |
-| Always-on cost | Compute runs only while the job runs | Nine containers stay up (`bash 04-confluent-streaming/confluent/start.sh --status` lists them) whether or not new events arrive |
+| Always-on cost | Compute runs only while the job runs | Seven containers stay up (`bash 04-confluent-streaming/confluent/start.sh --status` lists them) whether or not new events arrive |
 | Operating discipline this path adds | Tests and schedules | All of that, plus a schema contract (Avro + Schema Registry), topic retention, consumer offsets, and Flink checkpoint state |
 
 Choose this path when the business question genuinely needs seconds-level
@@ -29,13 +31,7 @@ order. For ordinary daily/weekly reporting, the dbt path is simpler to run,
 debug, and staff; see [Delivery-path decision](delivery-options.md) for the
 fuller comparison across all four authoring paths in this repository.
 
-```mermaid
-flowchart LR
-  batch["Batch: dbt seed / Spark read\nruns on a schedule, reads a snapshot"] -.compare.- stream["Streaming: Kafka producer\nruns continuously, reacts per event"]
-  stream --> flink["Flink SQL jobs\n(always-on containers)"]
-  flink --> iceberg["Same iceberg_data catalog\nsame Bronze/Silver/Gold shape"]
-  batch --> iceberg
-```
+--8<-- "docs/snippets/streaming-vs-batch.html"
 
 ## 2. Bronze, Silver, and Gold when data never stops arriving
 
@@ -108,7 +104,7 @@ JOIN      silver_src_customers    AS c  ON o.customer_id = c.customer_id;
     Re-running the pipeline, or a message arriving twice, converges to the
     same row instead of double-counting it. The daily/category/customer
     roll-ups that would need windowing are pushed downstream to the Gold
-    step (Spark or DataStage), which aggregates the accumulated Iceberg
+    step (Spark or [DataStage](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x)), which aggregates the accumulated Iceberg
     table in one pass — closer to a micro-batch than continuous windowed
     stream analytics.
 
@@ -138,7 +134,7 @@ dbt, Spark, or Confluent." `CONFLUENT_GOLD_ENGINE` picks which engine runs:
 
 | `CONFLUENT_GOLD_ENGINE` | Script | What it does |
 | --- | --- | --- |
-| `spark` (default) | `04-confluent-streaming/confluent/scripts/submit_confluent_gold.py` | Submits `confluent/spark/confluent_gold.py` to the watsonx.data Spark engine |
+| `spark` (default) | `04-confluent-streaming/confluent/scripts/submit_confluent_gold.py` | Submits `confluent/spark/confluent_gold.py` to the [watsonx.data](https://www.ibm.com/docs/en/watsonxdata) Spark engine |
 | `datastage` | `04-confluent-streaming/confluent/scripts/create_datastage_flow.py` | POSTs a parameterized flow template to the CP4D DataStage flows API, and can compile + run it with `--apply --run` |
 
 The DataStage script defaults to `--dry-run` — it prints the exact JSON
@@ -168,7 +164,7 @@ meaningfully different from a bare Apache Kafka broker:
   `<topic>-value`, and every consumer — including the Flink SQL jobs, via
   `format = 'avro-confluent'` — resolves that same registered schema instead
   of guessing at field names and types.
-- **A UI for the operational picture.** Kafbat UI (`ghcr.io/kafbat/kafka-ui`)
+- **A UI for the operational picture.** [Kafbat UI](https://github.com/kafbat/kafka-ui) (`ghcr.io/kafbat/kafka-ui`)
   gives a workshop attendee a place to see topics, partitions, consumer
   groups, and message counts without a CLI — this is an open-source Kafka UI
   project, not Confluent's own commercial Control Center.
@@ -183,18 +179,7 @@ containers this workshop starts, checkpoints, and restarts by hand. See
 for how that self-managed choice compares to Confluent's own managed Flink
 service and to Tableflow specifically.
 
-```mermaid
-flowchart LR
-  csv["4 seed CSVs\n01-dbt/seeds/"] --> producer["ingest_csv_to_kafka.py\nAvro producer"]
-  registry["Schema Registry\n.avsc contracts"] -. registers/validates .-> producer
-  producer --> raw["raw_* topics\n(4, auto-create off)"]
-  raw --> stage1["Flink Stage 1\ncast · trim · filter"]
-  stage1 --> silvertopics["silver_* topics\n(4, Avro)"]
-  silvertopics --> stage2["Flink Stage 2\nstream-stream join"]
-  stage2 --> iceberg["confluent_demo_silver\nIceberg tables, upsert by PK"]
-  iceberg --> gold["Spark or DataStage\nconfluent_demo_gold"]
-  gold --> reconcile["reconcile_gold.py\ncompares to dbt baseline"]
-```
+--8<-- "docs/snippets/streaming-pipeline.html"
 
 ## 4. Running it
 
@@ -208,7 +193,7 @@ image if it isn't already built, starts the seven long-running containers,
 waits for Kafka to report healthy, creates the eight topics, and produces the
 1,704 seed rows (50 + 20 + 500 + 1,134) into the four `raw_*` topics. It does
 **not** build Silver or Gold — those are separate, deliberately manual steps
-because they need a reachable MinIO endpoint first:
+because they need a reachable [MinIO](https://min.io/docs/minio/linux/index.html) endpoint first:
 
 ```bash
 bash 04-confluent-streaming/confluent/scripts/expose_minio_route.sh   # once: exposes MinIO via an OpenShift Route
@@ -223,28 +208,14 @@ no seeding); `--status` is read-only and prints per-topic message counts plus
 every UI URL; `--stop` stops the seven containers but keeps their data;
 `--reset` is destructive and delegates to `scripts/11_reset_demo.sh
 --confluent`. Run `bash 04-confluent-streaming/confluent/start.sh --help` for
-the full option reference, or see [Access and interfaces](access.md) for the
+the full option reference, or see [Services and ports](../reference.md) for the
 Kafbat UI, Flink Web UI, Schema Registry, and Iceberg REST catalog URLs, and
 [Scripts and automation](scripts.md) for where this fits among the other
 `bin/demo` commands.
 
 ## 5. Where this fits next to the other three paths
 
-```mermaid
-flowchart TB
-  subgraph Streaming["This page — Kafka + Flink"]
-    K["raw_* Kafka topics"] --> F["Flink SQL"] --> SI["confluent_demo_silver"]
-  end
-  subgraph Batch["Other paths"]
-    D["dbt — dbt_demo_*"]
-    S["Spark — spark_demo_*"]
-  end
-  SI --> G["confluent_demo_gold\n(Spark or DataStage)"]
-  D --> R["reconcile_gold.py"]
-  S --> R
-  G --> R
-  R --> Verdict["Same numbers across all paths,\nor the demo has a bug"]
-```
+--8<-- "docs/snippets/streaming-compare.html"
 
 This path exists to make one point concrete for a workshop audience: the
 same four CSVs, run through a fundamentally different execution model — an
@@ -261,3 +232,10 @@ References: [Confluent Schema Registry](https://docs.confluent.io/platform/curre
 [Flink Kafka SQL connector](https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/table/kafka/),
 [Flink checkpointing](https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/),
 and [Flink's Iceberg connector](https://iceberg.apache.org/docs/latest/flink/).
+
+Official documentation of the products named on this page: [Metabase](https://www.metabase.com/docs/latest/).
+
+## Where to go next
+
+Back: [Transform it with Spark](spark.md)  
+Next: [Serve it in Metabase](metabase.md)
