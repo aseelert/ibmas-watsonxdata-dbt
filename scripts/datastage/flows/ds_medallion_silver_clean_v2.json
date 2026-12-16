@@ -1,0 +1,3949 @@
+{
+  "doc_type": "pipeline",
+  "version": "3.0",
+  "json_schema": "http://api.dataplatform.ibm.com/schemas/common-pipeline/pipeline-flow/pipeline-flow-v3-schema.json",
+  "primary_pipeline": "0ea18de2-95c6-477e-a3c2-3e0b3a4a26ed",
+  "pipelines": [
+    {
+      "id": "0ea18de2-95c6-477e-a3c2-3e0b3a4a26ed",
+      "runtime_ref": "pxOsh",
+      "nodes": [
+        {
+          "id": "b34faad2-2e0b-4a05-b683-6b6f7a57b7c7",
+          "type": "binding",
+          "op": "lakehouse",
+          "app_data": {
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/lakehouse.svg",
+              "x_pos": 60,
+              "y_pos": 80,
+              "label": "src_silver_customers"
+            }
+          },
+          "outputs": [
+            {
+              "id": "e9e07a26-2231-4c86-9f26-0ecd37234f63",
+              "schema_ref": "dbfa33ba-fe40-4660-8528-0e9a6bffc4d6",
+              "app_data": {
+                "datastage": {
+                  "is_source_of_link": "75d82d8a-daea-4bec-b061-50eb7c8d3ca1"
+                },
+                "ui_data": {
+                  "label": "outPort",
+                  "cardinality": {
+                    "min": 0,
+                    "max": 1
+                  }
+                },
+                "additionalProperties": {
+                  "enableAcp": true
+                }
+              },
+              "parameters": {
+                "buf_mode": "default"
+              }
+            }
+          ],
+          "parameters": {
+            "combinability": "auto",
+            "output_count": 1,
+            "input_count": 0,
+            "execmode": "default_par",
+            "preserve": -3,
+            "outputcolProperties": [
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "customer_id",
+                "TempOldColumnName": "customer_id",
+                "ColumnName": "customer_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(255)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "first_name",
+                "TempOldColumnName": "first_name",
+                "ColumnName": "first_name",
+                "Length": 255,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(255)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "last_name",
+                "TempOldColumnName": "last_name",
+                "ColumnName": "last_name",
+                "Length": 255,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(255)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "email",
+                "TempOldColumnName": "email",
+                "ColumnName": "email",
+                "Length": 255,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "DATE(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "signup_date",
+                "TempOldColumnName": "signup_date",
+                "ColumnName": "signup_date",
+                "Length": 10,
+                "DataType": "DATE",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "country",
+                "TempOldColumnName": "country",
+                "ColumnName": "country",
+                "Length": 10,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              }
+            ]
+          },
+          "connection": {
+            "ref": "2161dc98-e4a4-4195-8ca6-971b1172554c",
+            "project_ref": "6bff8367-7001-4c9c-923b-58d815283d2f",
+            "connData": {
+              "op": "existing-asset",
+              "stageName": "lakehouse",
+              "connectionName": "ibmas-watsonx-data-presto-con"
+            },
+            "properties": {
+              "read_mode": "select",
+              "select_statement": "SELECT customer_id, first_name, last_name, email, signup_date, country FROM iceberg_data.datastage_demo_bronze_v2.bronze_customers WHERE email IS NOT NULL",
+              "outputAcpShouldHide": true,
+              "enableFlowAcpControl": true,
+              "node_number": 0,
+              "node_count": 1
+            }
+          }
+        },
+        {
+          "id": "8083efe8-379c-4dd7-8b15-dd91a6dbbbbb",
+          "type": "execution_node",
+          "op": "CTransformerStage",
+          "app_data": {
+            "datastage": {
+              "inputs_order": "b37ea172-b57c-4610-ac49-cfde524df338",
+              "outputs_order": "4863d01d-f878-4d5c-85cd-4c20df2d0ffa"
+            },
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/CTransformerStage.svg",
+              "x_pos": 400,
+              "y_pos": 80,
+              "label": "Xfm_silver_customers"
+            }
+          },
+          "inputs": [
+            {
+              "id": "b37ea172-b57c-4610-ac49-cfde524df338",
+              "app_data": {
+                "ui_data": {
+                  "label": "inPort",
+                  "cardinality": {
+                    "min": 1,
+                    "max": 1
+                  }
+                }
+              },
+              "parameters": {
+                "keyColsPart": [],
+                "perform_sort": false,
+                "runtime_column_propagation": 0
+              },
+              "links": [
+                {
+                  "id": "75d82d8a-daea-4bec-b061-50eb7c8d3ca1",
+                  "node_id_ref": "b34faad2-2e0b-4a05-b683-6b6f7a57b7c7",
+                  "port_id_ref": "e9e07a26-2231-4c86-9f26-0ecd37234f63",
+                  "type_attr": "PRIMARY",
+                  "link_name": "Lnk_silver_customers_in",
+                  "app_data": {
+                    "datastage": {},
+                    "ui_data": {
+                      "decorations": [
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-output-handle--default-selected.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 0,
+                          "x_pos": -10,
+                          "id": "dec-3",
+                          "position": "source",
+                          "y_pos": -10,
+                          "class_name": "linkStartImage"
+                        },
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-marking--auto-partitioning.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 2,
+                          "width": 50,
+                          "tooltip": "Auto-partition",
+                          "x_pos": -15,
+                          "id": "dec-6R",
+                          "position": "middle",
+                          "y_pos": 4,
+                          "height": 50
+                        },
+                        {
+                          "temporary": false,
+                          "label_single_line": true,
+                          "label_align": "center",
+                          "tooltip": "Lnk_silver_customers_in",
+                          "x_pos": 0,
+                          "label": "Lnk_silver_customers_in",
+                          "label_allow_return_key": "save",
+                          "width": 184,
+                          "label_editable": true,
+                          "id": "dec-8",
+                          "position": "middle",
+                          "y_pos": -20,
+                          "height": 20
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "schema_ref": "dbfa33ba-fe40-4660-8528-0e9a6bffc4d6"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "4863d01d-f878-4d5c-85cd-4c20df2d0ffa",
+              "schema_ref": "b1a8e26e-e11d-4840-b0ce-ed775c93da5e",
+              "app_data": {
+                "datastage": {
+                  "is_source_of_link": "e1e8dd75-d14d-4e37-9d25-94befe2c7705"
+                },
+                "ui_data": {
+                  "label": "outPort",
+                  "cardinality": {
+                    "min": 1,
+                    "max": 2147483647
+                  }
+                },
+                "additionalProperties": {
+                  "enableAcp": true
+                }
+              },
+              "parameters": {
+                "outputName": "Lnk_silver_customers_out",
+                "valueDerivation": [
+                  {
+                    "parsedExpression": "Lnk_silver_customers_in.customer_id",
+                    "columnName": "customer_id"
+                  },
+                  {
+                    "parsedExpression": "Trim(Lnk_silver_customers_in.first_name)",
+                    "columnName": "first_name"
+                  },
+                  {
+                    "parsedExpression": "Trim(Lnk_silver_customers_in.last_name)",
+                    "columnName": "last_name"
+                  },
+                  {
+                    "parsedExpression": "DownCase(Trim(Lnk_silver_customers_in.email))",
+                    "columnName": "email"
+                  },
+                  {
+                    "parsedExpression": "Lnk_silver_customers_in.signup_date",
+                    "columnName": "signup_date"
+                  },
+                  {
+                    "parsedExpression": "UpCase(Trim(Lnk_silver_customers_in.country))",
+                    "columnName": "country"
+                  },
+                  {
+                    "parsedExpression": "DSJobStartTimestamp",
+                    "columnName": "transformed_at"
+                  }
+                ],
+                "buf_mode": "default"
+              }
+            }
+          ],
+          "parameters": {
+            "BlockSizeSelectedType": "systemSelected",
+            "StageVariables": [],
+            "Triggers": [],
+            "LoopVariables": [],
+            "OutputlinkOrderingList": [
+              {
+                "link_label": "0",
+                "link_name": "Lnk_silver_customers_out"
+              }
+            ],
+            "InputlinkOrderingList": [
+              {
+                "link_label": "0",
+                "link_name": "Lnk_silver_customers_in"
+              }
+            ],
+            "output_count": 1,
+            "input_count": 1,
+            "execmode": "default_par",
+            "combinability": "auto",
+            "SKKeySourceType": "file",
+            "runtime_column_propagation": false,
+            "preserve": -3
+          }
+        },
+        {
+          "id": "a116ff8b-41ec-419e-9a98-d8637405d19c",
+          "type": "binding",
+          "op": "lakehouse",
+          "app_data": {
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/lakehouse.svg",
+              "x_pos": 740,
+              "y_pos": 80,
+              "label": "tgt_silver_customers"
+            }
+          },
+          "inputs": [
+            {
+              "id": "15ec21e7-7ef2-48a4-8d77-a39978db99a7",
+              "schema_ref": "91e65868-429b-4200-83f6-1a28d6f25eda",
+              "app_data": {
+                "ui_data": {
+                  "label": "inPort",
+                  "cardinality": {
+                    "min": 0,
+                    "max": 1
+                  }
+                }
+              },
+              "parameters": {
+                "runtime_column_propagation": 1
+              },
+              "links": [
+                {
+                  "id": "e1e8dd75-d14d-4e37-9d25-94befe2c7705",
+                  "node_id_ref": "8083efe8-379c-4dd7-8b15-dd91a6dbbbbb",
+                  "port_id_ref": "4863d01d-f878-4d5c-85cd-4c20df2d0ffa",
+                  "type_attr": "PRIMARY",
+                  "link_name": "Lnk_silver_customers_out",
+                  "app_data": {
+                    "datastage": {},
+                    "ui_data": {
+                      "decorations": [
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-output-handle--default-selected.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 0,
+                          "x_pos": -10,
+                          "id": "dec-3",
+                          "position": "source",
+                          "y_pos": -10,
+                          "class_name": "linkStartImage"
+                        },
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-marking--auto-partitioning.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 2,
+                          "width": 50,
+                          "tooltip": "Auto-partition",
+                          "x_pos": -15,
+                          "id": "dec-6R",
+                          "position": "middle",
+                          "y_pos": 4,
+                          "height": 50
+                        },
+                        {
+                          "temporary": false,
+                          "label_single_line": true,
+                          "label_align": "center",
+                          "tooltip": "Lnk_silver_customers_out",
+                          "x_pos": 0,
+                          "label": "Lnk_silver_customers_out",
+                          "label_allow_return_key": "save",
+                          "width": 192,
+                          "label_editable": true,
+                          "id": "dec-8",
+                          "position": "middle",
+                          "y_pos": -20,
+                          "height": 20
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "parameters": {
+            "combinability": "auto",
+            "input_count": 1,
+            "output_count": 0,
+            "execmode": "default_par",
+            "preserve": -3,
+            "inputName": "Lnk_silver_customers_out",
+            "inputcolProperties": [
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "customer_id",
+                "TempOldColumnName": "customer_id",
+                "ColumnName": "customer_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(255)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "first_name",
+                "TempOldColumnName": "first_name",
+                "ColumnName": "first_name",
+                "Length": 255,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(255)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "last_name",
+                "TempOldColumnName": "last_name",
+                "ColumnName": "last_name",
+                "Length": 255,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(255)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "email",
+                "TempOldColumnName": "email",
+                "ColumnName": "email",
+                "Length": 255,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "DATE(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "signup_date",
+                "TempOldColumnName": "signup_date",
+                "ColumnName": "signup_date",
+                "Length": 10,
+                "DataType": "DATE",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "country",
+                "TempOldColumnName": "country",
+                "ColumnName": "country",
+                "Length": 10,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "TIMESTAMP(26)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "transformed_at",
+                "TempOldColumnName": "transformed_at",
+                "ColumnName": "transformed_at",
+                "Length": 26,
+                "DataType": "TIMESTAMP",
+                "Key": false,
+                "Nullable": true
+              }
+            ]
+          },
+          "connection": {
+            "ref": "2161dc98-e4a4-4195-8ca6-971b1172554c",
+            "project_ref": "6bff8367-7001-4c9c-923b-58d815283d2f",
+            "connData": {
+              "op": "existing-asset",
+              "stageName": "lakehouse",
+              "connectionName": "ibmas-watsonx-data-presto-con"
+            },
+            "properties": {
+              "write_mode": "write",
+              "table_action": "append",
+              "catalog_name": "iceberg_data",
+              "schema_name": "datastage_demo_silver_v2",
+              "table_name": "silver_customers",
+              "part_type": "auto",
+              "showPartType": true,
+              "enableFlowAcpControl": true,
+              "node_number": 0,
+              "node_count": 1
+            }
+          }
+        },
+        {
+          "id": "69cf974b-a69e-4251-8c59-d782cb6d5b09",
+          "type": "binding",
+          "op": "lakehouse",
+          "app_data": {
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/lakehouse.svg",
+              "x_pos": 60,
+              "y_pos": 240,
+              "label": "src_silver_orders"
+            }
+          },
+          "outputs": [
+            {
+              "id": "54cf9750-a7e6-41d7-97ab-e55457cd928b",
+              "schema_ref": "b09fa57e-fe6e-463b-9d96-b6c6c357dc07",
+              "app_data": {
+                "datastage": {
+                  "is_source_of_link": "38f4e70f-a19c-43ae-af5c-a974aef2669c"
+                },
+                "ui_data": {
+                  "label": "outPort",
+                  "cardinality": {
+                    "min": 0,
+                    "max": 1
+                  }
+                },
+                "additionalProperties": {
+                  "enableAcp": true
+                }
+              },
+              "parameters": {
+                "buf_mode": "default"
+              }
+            }
+          ],
+          "parameters": {
+            "combinability": "auto",
+            "output_count": 1,
+            "input_count": 0,
+            "execmode": "default_par",
+            "preserve": -3,
+            "outputcolProperties": [
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_id",
+                "TempOldColumnName": "order_id",
+                "ColumnName": "order_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "customer_id",
+                "TempOldColumnName": "customer_id",
+                "ColumnName": "customer_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "TIMESTAMP(26)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_ts",
+                "TempOldColumnName": "order_ts",
+                "ColumnName": "order_ts",
+                "Length": 26,
+                "DataType": "TIMESTAMP",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "DATE(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_date",
+                "TempOldColumnName": "order_date",
+                "ColumnName": "order_date",
+                "Length": 10,
+                "DataType": "DATE",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(50)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "status",
+                "TempOldColumnName": "status",
+                "ColumnName": "status",
+                "Length": 50,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(50)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "payment_method",
+                "TempOldColumnName": "payment_method",
+                "ColumnName": "payment_method",
+                "Length": 50,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              }
+            ]
+          },
+          "connection": {
+            "ref": "2161dc98-e4a4-4195-8ca6-971b1172554c",
+            "project_ref": "6bff8367-7001-4c9c-923b-58d815283d2f",
+            "connData": {
+              "op": "existing-asset",
+              "stageName": "lakehouse",
+              "connectionName": "ibmas-watsonx-data-presto-con"
+            },
+            "properties": {
+              "read_mode": "select",
+              "select_statement": "SELECT cast(order_id as integer) order_id, cast(customer_id as integer) customer_id, cast(order_ts as timestamp) order_ts, cast(cast(order_ts as timestamp) as date) order_date, status, payment_method FROM iceberg_data.datastage_demo_bronze_v2.bronze_orders WHERE order_id IS NOT NULL",
+              "outputAcpShouldHide": true,
+              "enableFlowAcpControl": true,
+              "node_number": 0,
+              "node_count": 1
+            }
+          }
+        },
+        {
+          "id": "b3683fcc-6ccc-4523-80fd-a262f9da6a7b",
+          "type": "execution_node",
+          "op": "CTransformerStage",
+          "app_data": {
+            "datastage": {
+              "inputs_order": "a9b8d1fd-53ba-4ab0-8272-d9e74d680106",
+              "outputs_order": "208f2bec-0f62-43e4-b6a0-9e84107faca9"
+            },
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/CTransformerStage.svg",
+              "x_pos": 400,
+              "y_pos": 240,
+              "label": "Xfm_silver_orders"
+            }
+          },
+          "inputs": [
+            {
+              "id": "a9b8d1fd-53ba-4ab0-8272-d9e74d680106",
+              "app_data": {
+                "ui_data": {
+                  "label": "inPort",
+                  "cardinality": {
+                    "min": 1,
+                    "max": 1
+                  }
+                }
+              },
+              "parameters": {
+                "keyColsPart": [],
+                "perform_sort": false,
+                "runtime_column_propagation": 0
+              },
+              "links": [
+                {
+                  "id": "38f4e70f-a19c-43ae-af5c-a974aef2669c",
+                  "node_id_ref": "69cf974b-a69e-4251-8c59-d782cb6d5b09",
+                  "port_id_ref": "54cf9750-a7e6-41d7-97ab-e55457cd928b",
+                  "type_attr": "PRIMARY",
+                  "link_name": "Lnk_silver_orders_in",
+                  "app_data": {
+                    "datastage": {},
+                    "ui_data": {
+                      "decorations": [
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-output-handle--default-selected.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 0,
+                          "x_pos": -10,
+                          "id": "dec-3",
+                          "position": "source",
+                          "y_pos": -10,
+                          "class_name": "linkStartImage"
+                        },
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-marking--auto-partitioning.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 2,
+                          "width": 50,
+                          "tooltip": "Auto-partition",
+                          "x_pos": -15,
+                          "id": "dec-6R",
+                          "position": "middle",
+                          "y_pos": 4,
+                          "height": 50
+                        },
+                        {
+                          "temporary": false,
+                          "label_single_line": true,
+                          "label_align": "center",
+                          "tooltip": "Lnk_silver_orders_in",
+                          "x_pos": 0,
+                          "label": "Lnk_silver_orders_in",
+                          "label_allow_return_key": "save",
+                          "width": 160,
+                          "label_editable": true,
+                          "id": "dec-8",
+                          "position": "middle",
+                          "y_pos": -20,
+                          "height": 20
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "schema_ref": "b09fa57e-fe6e-463b-9d96-b6c6c357dc07"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "208f2bec-0f62-43e4-b6a0-9e84107faca9",
+              "schema_ref": "87e92c2a-3212-4c90-971a-605ba78cd71a",
+              "app_data": {
+                "datastage": {
+                  "is_source_of_link": "71b0107d-48ed-45fe-ad4d-80c58a97b717"
+                },
+                "ui_data": {
+                  "label": "outPort",
+                  "cardinality": {
+                    "min": 1,
+                    "max": 2147483647
+                  }
+                },
+                "additionalProperties": {
+                  "enableAcp": true
+                }
+              },
+              "parameters": {
+                "outputName": "Lnk_silver_orders_out",
+                "valueDerivation": [
+                  {
+                    "parsedExpression": "Lnk_silver_orders_in.order_id",
+                    "columnName": "order_id"
+                  },
+                  {
+                    "parsedExpression": "Lnk_silver_orders_in.customer_id",
+                    "columnName": "customer_id"
+                  },
+                  {
+                    "parsedExpression": "Lnk_silver_orders_in.order_ts",
+                    "columnName": "order_ts"
+                  },
+                  {
+                    "parsedExpression": "Lnk_silver_orders_in.order_date",
+                    "columnName": "order_date"
+                  },
+                  {
+                    "parsedExpression": "DownCase(Trim(Lnk_silver_orders_in.status))",
+                    "columnName": "status"
+                  },
+                  {
+                    "parsedExpression": "DownCase(Trim(Lnk_silver_orders_in.payment_method))",
+                    "columnName": "payment_method"
+                  },
+                  {
+                    "parsedExpression": "DSJobStartTimestamp",
+                    "columnName": "transformed_at"
+                  }
+                ],
+                "buf_mode": "default"
+              }
+            }
+          ],
+          "parameters": {
+            "BlockSizeSelectedType": "systemSelected",
+            "StageVariables": [],
+            "Triggers": [],
+            "LoopVariables": [],
+            "OutputlinkOrderingList": [
+              {
+                "link_label": "0",
+                "link_name": "Lnk_silver_orders_out"
+              }
+            ],
+            "InputlinkOrderingList": [
+              {
+                "link_label": "0",
+                "link_name": "Lnk_silver_orders_in"
+              }
+            ],
+            "output_count": 1,
+            "input_count": 1,
+            "execmode": "default_par",
+            "combinability": "auto",
+            "SKKeySourceType": "file",
+            "runtime_column_propagation": false,
+            "preserve": -3
+          }
+        },
+        {
+          "id": "205dd91c-8c13-4393-aafe-1326876c8929",
+          "type": "binding",
+          "op": "lakehouse",
+          "app_data": {
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/lakehouse.svg",
+              "x_pos": 740,
+              "y_pos": 240,
+              "label": "tgt_silver_orders"
+            }
+          },
+          "inputs": [
+            {
+              "id": "0cbf1a03-2ea1-4fbd-ac19-5052d32175bc",
+              "schema_ref": "3be1a0b0-6abc-46e4-a4ee-d2679906c8ba",
+              "app_data": {
+                "ui_data": {
+                  "label": "inPort",
+                  "cardinality": {
+                    "min": 0,
+                    "max": 1
+                  }
+                }
+              },
+              "parameters": {
+                "runtime_column_propagation": 1
+              },
+              "links": [
+                {
+                  "id": "71b0107d-48ed-45fe-ad4d-80c58a97b717",
+                  "node_id_ref": "b3683fcc-6ccc-4523-80fd-a262f9da6a7b",
+                  "port_id_ref": "208f2bec-0f62-43e4-b6a0-9e84107faca9",
+                  "type_attr": "PRIMARY",
+                  "link_name": "Lnk_silver_orders_out",
+                  "app_data": {
+                    "datastage": {},
+                    "ui_data": {
+                      "decorations": [
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-output-handle--default-selected.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 0,
+                          "x_pos": -10,
+                          "id": "dec-3",
+                          "position": "source",
+                          "y_pos": -10,
+                          "class_name": "linkStartImage"
+                        },
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-marking--auto-partitioning.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 2,
+                          "width": 50,
+                          "tooltip": "Auto-partition",
+                          "x_pos": -15,
+                          "id": "dec-6R",
+                          "position": "middle",
+                          "y_pos": 4,
+                          "height": 50
+                        },
+                        {
+                          "temporary": false,
+                          "label_single_line": true,
+                          "label_align": "center",
+                          "tooltip": "Lnk_silver_orders_out",
+                          "x_pos": 0,
+                          "label": "Lnk_silver_orders_out",
+                          "label_allow_return_key": "save",
+                          "width": 168,
+                          "label_editable": true,
+                          "id": "dec-8",
+                          "position": "middle",
+                          "y_pos": -20,
+                          "height": 20
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "parameters": {
+            "combinability": "auto",
+            "input_count": 1,
+            "output_count": 0,
+            "execmode": "default_par",
+            "preserve": -3,
+            "inputName": "Lnk_silver_orders_out",
+            "inputcolProperties": [
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_id",
+                "TempOldColumnName": "order_id",
+                "ColumnName": "order_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "customer_id",
+                "TempOldColumnName": "customer_id",
+                "ColumnName": "customer_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "TIMESTAMP(26)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_ts",
+                "TempOldColumnName": "order_ts",
+                "ColumnName": "order_ts",
+                "Length": 26,
+                "DataType": "TIMESTAMP",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "DATE(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_date",
+                "TempOldColumnName": "order_date",
+                "ColumnName": "order_date",
+                "Length": 10,
+                "DataType": "DATE",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(50)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "status",
+                "TempOldColumnName": "status",
+                "ColumnName": "status",
+                "Length": 50,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(50)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "payment_method",
+                "TempOldColumnName": "payment_method",
+                "ColumnName": "payment_method",
+                "Length": 50,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "TIMESTAMP(26)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "transformed_at",
+                "TempOldColumnName": "transformed_at",
+                "ColumnName": "transformed_at",
+                "Length": 26,
+                "DataType": "TIMESTAMP",
+                "Key": false,
+                "Nullable": true
+              }
+            ]
+          },
+          "connection": {
+            "ref": "2161dc98-e4a4-4195-8ca6-971b1172554c",
+            "project_ref": "6bff8367-7001-4c9c-923b-58d815283d2f",
+            "connData": {
+              "op": "existing-asset",
+              "stageName": "lakehouse",
+              "connectionName": "ibmas-watsonx-data-presto-con"
+            },
+            "properties": {
+              "write_mode": "write",
+              "table_action": "append",
+              "catalog_name": "iceberg_data",
+              "schema_name": "datastage_demo_silver_v2",
+              "table_name": "silver_orders",
+              "part_type": "auto",
+              "showPartType": true,
+              "enableFlowAcpControl": true,
+              "node_number": 0,
+              "node_count": 1
+            }
+          }
+        },
+        {
+          "id": "019906c0-befa-4eeb-a8ac-82a78a9c5d2b",
+          "type": "binding",
+          "op": "lakehouse",
+          "app_data": {
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/lakehouse.svg",
+              "x_pos": 60,
+              "y_pos": 400,
+              "label": "src_silver_order_items"
+            }
+          },
+          "outputs": [
+            {
+              "id": "9aebeb0d-10f3-4f9c-84db-22fce58946e9",
+              "schema_ref": "b7b9e67a-daca-4ef3-bb13-28e6b4a690e9",
+              "app_data": {
+                "datastage": {
+                  "is_source_of_link": "401a26c0-8765-4ec8-a2d3-88a6926b2fa3"
+                },
+                "ui_data": {
+                  "label": "outPort",
+                  "cardinality": {
+                    "min": 0,
+                    "max": 1
+                  }
+                },
+                "additionalProperties": {
+                  "enableAcp": true
+                }
+              },
+              "parameters": {
+                "buf_mode": "default"
+              }
+            }
+          ],
+          "parameters": {
+            "combinability": "auto",
+            "output_count": 1,
+            "input_count": 0,
+            "execmode": "default_par",
+            "preserve": -3,
+            "outputcolProperties": [
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_item_id",
+                "TempOldColumnName": "order_item_id",
+                "ColumnName": "order_item_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_id",
+                "TempOldColumnName": "order_id",
+                "ColumnName": "order_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "product_id",
+                "TempOldColumnName": "product_id",
+                "ColumnName": "product_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "quantity",
+                "TempOldColumnName": "quantity",
+                "ColumnName": "quantity",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "DECIMAL(5,2)",
+                "Scale": 2,
+                "TimeScale": 0,
+                "OldColumnName": "discount_pct",
+                "TempOldColumnName": "discount_pct",
+                "ColumnName": "discount_pct",
+                "Length": 5,
+                "DataType": "DECIMAL",
+                "Key": false,
+                "Nullable": true
+              }
+            ]
+          },
+          "connection": {
+            "ref": "2161dc98-e4a4-4195-8ca6-971b1172554c",
+            "project_ref": "6bff8367-7001-4c9c-923b-58d815283d2f",
+            "connData": {
+              "op": "existing-asset",
+              "stageName": "lakehouse",
+              "connectionName": "ibmas-watsonx-data-presto-con"
+            },
+            "properties": {
+              "read_mode": "select",
+              "select_statement": "SELECT cast(order_item_id as integer) order_item_id, cast(order_id as integer) order_id, cast(product_id as integer) product_id, cast(quantity as integer) quantity, cast(discount_pct as decimal(5,2)) discount_pct FROM iceberg_data.datastage_demo_bronze_v2.bronze_order_items WHERE quantity > 0",
+              "outputAcpShouldHide": true,
+              "enableFlowAcpControl": true,
+              "node_number": 0,
+              "node_count": 1
+            }
+          }
+        },
+        {
+          "id": "19c11f04-2ae7-4902-8219-62239877c45d",
+          "type": "execution_node",
+          "op": "CTransformerStage",
+          "app_data": {
+            "datastage": {
+              "inputs_order": "00a7f90e-8a48-49d3-a5aa-dc935d166bf1",
+              "outputs_order": "9c591ce2-a7b0-41ad-a019-e80346d9da4b"
+            },
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/CTransformerStage.svg",
+              "x_pos": 400,
+              "y_pos": 400,
+              "label": "Xfm_silver_order_items"
+            }
+          },
+          "inputs": [
+            {
+              "id": "00a7f90e-8a48-49d3-a5aa-dc935d166bf1",
+              "app_data": {
+                "ui_data": {
+                  "label": "inPort",
+                  "cardinality": {
+                    "min": 1,
+                    "max": 1
+                  }
+                }
+              },
+              "parameters": {
+                "keyColsPart": [],
+                "perform_sort": false,
+                "runtime_column_propagation": 0
+              },
+              "links": [
+                {
+                  "id": "401a26c0-8765-4ec8-a2d3-88a6926b2fa3",
+                  "node_id_ref": "019906c0-befa-4eeb-a8ac-82a78a9c5d2b",
+                  "port_id_ref": "9aebeb0d-10f3-4f9c-84db-22fce58946e9",
+                  "type_attr": "PRIMARY",
+                  "link_name": "Lnk_silver_order_items_in",
+                  "app_data": {
+                    "datastage": {},
+                    "ui_data": {
+                      "decorations": [
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-output-handle--default-selected.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 0,
+                          "x_pos": -10,
+                          "id": "dec-3",
+                          "position": "source",
+                          "y_pos": -10,
+                          "class_name": "linkStartImage"
+                        },
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-marking--auto-partitioning.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 2,
+                          "width": 50,
+                          "tooltip": "Auto-partition",
+                          "x_pos": -15,
+                          "id": "dec-6R",
+                          "position": "middle",
+                          "y_pos": 4,
+                          "height": 50
+                        },
+                        {
+                          "temporary": false,
+                          "label_single_line": true,
+                          "label_align": "center",
+                          "tooltip": "Lnk_silver_order_items_in",
+                          "x_pos": 0,
+                          "label": "Lnk_silver_order_items_in",
+                          "label_allow_return_key": "save",
+                          "width": 200,
+                          "label_editable": true,
+                          "id": "dec-8",
+                          "position": "middle",
+                          "y_pos": -20,
+                          "height": 20
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "schema_ref": "b7b9e67a-daca-4ef3-bb13-28e6b4a690e9"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "9c591ce2-a7b0-41ad-a019-e80346d9da4b",
+              "schema_ref": "7cadb3ae-0686-41a2-80b3-83f8e1f3d1a1",
+              "app_data": {
+                "datastage": {
+                  "is_source_of_link": "1d05f7d0-ba17-493a-849d-ed1594128feb"
+                },
+                "ui_data": {
+                  "label": "outPort",
+                  "cardinality": {
+                    "min": 1,
+                    "max": 2147483647
+                  }
+                },
+                "additionalProperties": {
+                  "enableAcp": true
+                }
+              },
+              "parameters": {
+                "outputName": "Lnk_silver_order_items_out",
+                "valueDerivation": [
+                  {
+                    "parsedExpression": "Lnk_silver_order_items_in.order_item_id",
+                    "columnName": "order_item_id"
+                  },
+                  {
+                    "parsedExpression": "Lnk_silver_order_items_in.order_id",
+                    "columnName": "order_id"
+                  },
+                  {
+                    "parsedExpression": "Lnk_silver_order_items_in.product_id",
+                    "columnName": "product_id"
+                  },
+                  {
+                    "parsedExpression": "Lnk_silver_order_items_in.quantity",
+                    "columnName": "quantity"
+                  },
+                  {
+                    "parsedExpression": "Lnk_silver_order_items_in.discount_pct",
+                    "columnName": "discount_pct"
+                  },
+                  {
+                    "parsedExpression": "DSJobStartTimestamp",
+                    "columnName": "transformed_at"
+                  }
+                ],
+                "buf_mode": "default"
+              }
+            }
+          ],
+          "parameters": {
+            "BlockSizeSelectedType": "systemSelected",
+            "StageVariables": [],
+            "Triggers": [],
+            "LoopVariables": [],
+            "OutputlinkOrderingList": [
+              {
+                "link_label": "0",
+                "link_name": "Lnk_silver_order_items_out"
+              }
+            ],
+            "InputlinkOrderingList": [
+              {
+                "link_label": "0",
+                "link_name": "Lnk_silver_order_items_in"
+              }
+            ],
+            "output_count": 1,
+            "input_count": 1,
+            "execmode": "default_par",
+            "combinability": "auto",
+            "SKKeySourceType": "file",
+            "runtime_column_propagation": false,
+            "preserve": -3
+          }
+        },
+        {
+          "id": "261cbb92-0986-4264-9d9d-b6c3fa1fc44b",
+          "type": "binding",
+          "op": "lakehouse",
+          "app_data": {
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/lakehouse.svg",
+              "x_pos": 740,
+              "y_pos": 400,
+              "label": "tgt_silver_order_items"
+            }
+          },
+          "inputs": [
+            {
+              "id": "2b21320d-407e-45e5-af5d-c3a59d1a5ca2",
+              "schema_ref": "bdd15bfa-bea6-4775-a3f2-e49f6d77e828",
+              "app_data": {
+                "ui_data": {
+                  "label": "inPort",
+                  "cardinality": {
+                    "min": 0,
+                    "max": 1
+                  }
+                }
+              },
+              "parameters": {
+                "runtime_column_propagation": 1
+              },
+              "links": [
+                {
+                  "id": "1d05f7d0-ba17-493a-849d-ed1594128feb",
+                  "node_id_ref": "19c11f04-2ae7-4902-8219-62239877c45d",
+                  "port_id_ref": "9c591ce2-a7b0-41ad-a019-e80346d9da4b",
+                  "type_attr": "PRIMARY",
+                  "link_name": "Lnk_silver_order_items_out",
+                  "app_data": {
+                    "datastage": {},
+                    "ui_data": {
+                      "decorations": [
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-output-handle--default-selected.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 0,
+                          "x_pos": -10,
+                          "id": "dec-3",
+                          "position": "source",
+                          "y_pos": -10,
+                          "class_name": "linkStartImage"
+                        },
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-marking--auto-partitioning.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 2,
+                          "width": 50,
+                          "tooltip": "Auto-partition",
+                          "x_pos": -15,
+                          "id": "dec-6R",
+                          "position": "middle",
+                          "y_pos": 4,
+                          "height": 50
+                        },
+                        {
+                          "temporary": false,
+                          "label_single_line": true,
+                          "label_align": "center",
+                          "tooltip": "Lnk_silver_order_items_out",
+                          "x_pos": 0,
+                          "label": "Lnk_silver_order_items_out",
+                          "label_allow_return_key": "save",
+                          "width": 208,
+                          "label_editable": true,
+                          "id": "dec-8",
+                          "position": "middle",
+                          "y_pos": -20,
+                          "height": 20
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "parameters": {
+            "combinability": "auto",
+            "input_count": 1,
+            "output_count": 0,
+            "execmode": "default_par",
+            "preserve": -3,
+            "inputName": "Lnk_silver_order_items_out",
+            "inputcolProperties": [
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_item_id",
+                "TempOldColumnName": "order_item_id",
+                "ColumnName": "order_item_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "order_id",
+                "TempOldColumnName": "order_id",
+                "ColumnName": "order_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "product_id",
+                "TempOldColumnName": "product_id",
+                "ColumnName": "product_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "quantity",
+                "TempOldColumnName": "quantity",
+                "ColumnName": "quantity",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "DECIMAL(5,2)",
+                "Scale": 2,
+                "TimeScale": 0,
+                "OldColumnName": "discount_pct",
+                "TempOldColumnName": "discount_pct",
+                "ColumnName": "discount_pct",
+                "Length": 5,
+                "DataType": "DECIMAL",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "TIMESTAMP(26)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "transformed_at",
+                "TempOldColumnName": "transformed_at",
+                "ColumnName": "transformed_at",
+                "Length": 26,
+                "DataType": "TIMESTAMP",
+                "Key": false,
+                "Nullable": true
+              }
+            ]
+          },
+          "connection": {
+            "ref": "2161dc98-e4a4-4195-8ca6-971b1172554c",
+            "project_ref": "6bff8367-7001-4c9c-923b-58d815283d2f",
+            "connData": {
+              "op": "existing-asset",
+              "stageName": "lakehouse",
+              "connectionName": "ibmas-watsonx-data-presto-con"
+            },
+            "properties": {
+              "write_mode": "write",
+              "table_action": "append",
+              "catalog_name": "iceberg_data",
+              "schema_name": "datastage_demo_silver_v2",
+              "table_name": "silver_order_items",
+              "part_type": "auto",
+              "showPartType": true,
+              "enableFlowAcpControl": true,
+              "node_number": 0,
+              "node_count": 1
+            }
+          }
+        },
+        {
+          "id": "73244926-e120-4042-b63d-e6edd54a5723",
+          "type": "binding",
+          "op": "lakehouse",
+          "app_data": {
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/lakehouse.svg",
+              "x_pos": 60,
+              "y_pos": 560,
+              "label": "src_silver_products"
+            }
+          },
+          "outputs": [
+            {
+              "id": "1737c801-ffff-4969-a9b7-1cd42b2e7445",
+              "schema_ref": "018baf43-a364-468a-ad8d-0b6a9520ae9e",
+              "app_data": {
+                "datastage": {
+                  "is_source_of_link": "fc21b285-4f7b-4ba4-91b3-f73973998dcf"
+                },
+                "ui_data": {
+                  "label": "outPort",
+                  "cardinality": {
+                    "min": 0,
+                    "max": 1
+                  }
+                },
+                "additionalProperties": {
+                  "enableAcp": true
+                }
+              },
+              "parameters": {
+                "buf_mode": "default"
+              }
+            }
+          ],
+          "parameters": {
+            "combinability": "auto",
+            "output_count": 1,
+            "input_count": 0,
+            "execmode": "default_par",
+            "preserve": -3,
+            "outputcolProperties": [
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "product_id",
+                "TempOldColumnName": "product_id",
+                "ColumnName": "product_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(255)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "product_name",
+                "TempOldColumnName": "product_name",
+                "ColumnName": "product_name",
+                "Length": 255,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(128)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "category",
+                "TempOldColumnName": "category",
+                "ColumnName": "category",
+                "Length": 128,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "DECIMAL(12,2)",
+                "Scale": 2,
+                "TimeScale": 0,
+                "OldColumnName": "unit_price",
+                "TempOldColumnName": "unit_price",
+                "ColumnName": "unit_price",
+                "Length": 12,
+                "DataType": "DECIMAL",
+                "Key": false,
+                "Nullable": true
+              }
+            ]
+          },
+          "connection": {
+            "ref": "2161dc98-e4a4-4195-8ca6-971b1172554c",
+            "project_ref": "6bff8367-7001-4c9c-923b-58d815283d2f",
+            "connData": {
+              "op": "existing-asset",
+              "stageName": "lakehouse",
+              "connectionName": "ibmas-watsonx-data-presto-con"
+            },
+            "properties": {
+              "read_mode": "select",
+              "select_statement": "SELECT cast(product_id as integer) product_id, product_name, category, cast(unit_price as decimal(12,2)) unit_price FROM iceberg_data.datastage_demo_bronze_v2.bronze_products WHERE product_id IS NOT NULL",
+              "outputAcpShouldHide": true,
+              "enableFlowAcpControl": true,
+              "node_number": 0,
+              "node_count": 1
+            }
+          }
+        },
+        {
+          "id": "8890f1bb-6037-4349-b1c4-8cdef745d45b",
+          "type": "execution_node",
+          "op": "CTransformerStage",
+          "app_data": {
+            "datastage": {
+              "inputs_order": "846daf86-f941-4149-9555-c9a32b023dcf",
+              "outputs_order": "9063a513-a73f-4689-8ebb-547af30600a9"
+            },
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/CTransformerStage.svg",
+              "x_pos": 400,
+              "y_pos": 560,
+              "label": "Xfm_silver_products"
+            }
+          },
+          "inputs": [
+            {
+              "id": "846daf86-f941-4149-9555-c9a32b023dcf",
+              "app_data": {
+                "ui_data": {
+                  "label": "inPort",
+                  "cardinality": {
+                    "min": 1,
+                    "max": 1
+                  }
+                }
+              },
+              "parameters": {
+                "keyColsPart": [],
+                "perform_sort": false,
+                "runtime_column_propagation": 0
+              },
+              "links": [
+                {
+                  "id": "fc21b285-4f7b-4ba4-91b3-f73973998dcf",
+                  "node_id_ref": "73244926-e120-4042-b63d-e6edd54a5723",
+                  "port_id_ref": "1737c801-ffff-4969-a9b7-1cd42b2e7445",
+                  "type_attr": "PRIMARY",
+                  "link_name": "Lnk_silver_products_in",
+                  "app_data": {
+                    "datastage": {},
+                    "ui_data": {
+                      "decorations": [
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-output-handle--default-selected.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 0,
+                          "x_pos": -10,
+                          "id": "dec-3",
+                          "position": "source",
+                          "y_pos": -10,
+                          "class_name": "linkStartImage"
+                        },
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-marking--auto-partitioning.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 2,
+                          "width": 50,
+                          "tooltip": "Auto-partition",
+                          "x_pos": -15,
+                          "id": "dec-6R",
+                          "position": "middle",
+                          "y_pos": 4,
+                          "height": 50
+                        },
+                        {
+                          "temporary": false,
+                          "label_single_line": true,
+                          "label_align": "center",
+                          "tooltip": "Lnk_silver_products_in",
+                          "x_pos": 0,
+                          "label": "Lnk_silver_products_in",
+                          "label_allow_return_key": "save",
+                          "width": 176,
+                          "label_editable": true,
+                          "id": "dec-8",
+                          "position": "middle",
+                          "y_pos": -20,
+                          "height": 20
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "schema_ref": "018baf43-a364-468a-ad8d-0b6a9520ae9e"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "9063a513-a73f-4689-8ebb-547af30600a9",
+              "schema_ref": "07e9ca18-dcbf-4334-8111-104becbebe3a",
+              "app_data": {
+                "datastage": {
+                  "is_source_of_link": "b1773b9f-fe35-4209-ae09-4e70a946a0de"
+                },
+                "ui_data": {
+                  "label": "outPort",
+                  "cardinality": {
+                    "min": 1,
+                    "max": 2147483647
+                  }
+                },
+                "additionalProperties": {
+                  "enableAcp": true
+                }
+              },
+              "parameters": {
+                "outputName": "Lnk_silver_products_out",
+                "valueDerivation": [
+                  {
+                    "parsedExpression": "Lnk_silver_products_in.product_id",
+                    "columnName": "product_id"
+                  },
+                  {
+                    "parsedExpression": "Trim(Lnk_silver_products_in.product_name)",
+                    "columnName": "product_name"
+                  },
+                  {
+                    "parsedExpression": "Trim(Lnk_silver_products_in.category)",
+                    "columnName": "category"
+                  },
+                  {
+                    "parsedExpression": "Lnk_silver_products_in.unit_price",
+                    "columnName": "unit_price"
+                  },
+                  {
+                    "parsedExpression": "DSJobStartTimestamp",
+                    "columnName": "transformed_at"
+                  }
+                ],
+                "buf_mode": "default"
+              }
+            }
+          ],
+          "parameters": {
+            "BlockSizeSelectedType": "systemSelected",
+            "StageVariables": [],
+            "Triggers": [],
+            "LoopVariables": [],
+            "OutputlinkOrderingList": [
+              {
+                "link_label": "0",
+                "link_name": "Lnk_silver_products_out"
+              }
+            ],
+            "InputlinkOrderingList": [
+              {
+                "link_label": "0",
+                "link_name": "Lnk_silver_products_in"
+              }
+            ],
+            "output_count": 1,
+            "input_count": 1,
+            "execmode": "default_par",
+            "combinability": "auto",
+            "SKKeySourceType": "file",
+            "runtime_column_propagation": false,
+            "preserve": -3
+          }
+        },
+        {
+          "id": "5ea94c40-1144-4ad3-a5dc-e9969a952b3a",
+          "type": "binding",
+          "op": "lakehouse",
+          "app_data": {
+            "ui_data": {
+              "image": "/data-intg/flows/graphics/palette/lakehouse.svg",
+              "x_pos": 740,
+              "y_pos": 560,
+              "label": "tgt_silver_products"
+            }
+          },
+          "inputs": [
+            {
+              "id": "56150fc2-3d74-41e8-ba87-db54dbfa8fb7",
+              "schema_ref": "4fe3ec1f-4080-4a61-b843-16453fd346ad",
+              "app_data": {
+                "ui_data": {
+                  "label": "inPort",
+                  "cardinality": {
+                    "min": 0,
+                    "max": 1
+                  }
+                }
+              },
+              "parameters": {
+                "runtime_column_propagation": 1
+              },
+              "links": [
+                {
+                  "id": "b1773b9f-fe35-4209-ae09-4e70a946a0de",
+                  "node_id_ref": "8890f1bb-6037-4349-b1c4-8cdef745d45b",
+                  "port_id_ref": "9063a513-a73f-4689-8ebb-547af30600a9",
+                  "type_attr": "PRIMARY",
+                  "link_name": "Lnk_silver_products_out",
+                  "app_data": {
+                    "datastage": {},
+                    "ui_data": {
+                      "decorations": [
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-output-handle--default-selected.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 0,
+                          "x_pos": -10,
+                          "id": "dec-3",
+                          "position": "source",
+                          "y_pos": -10,
+                          "class_name": "linkStartImage"
+                        },
+                        {
+                          "image": "/data-intg/flows/graphics/flows/link-marking--auto-partitioning.svg",
+                          "temporary": false,
+                          "outline": false,
+                          "distance": 2,
+                          "width": 50,
+                          "tooltip": "Auto-partition",
+                          "x_pos": -15,
+                          "id": "dec-6R",
+                          "position": "middle",
+                          "y_pos": 4,
+                          "height": 50
+                        },
+                        {
+                          "temporary": false,
+                          "label_single_line": true,
+                          "label_align": "center",
+                          "tooltip": "Lnk_silver_products_out",
+                          "x_pos": 0,
+                          "label": "Lnk_silver_products_out",
+                          "label_allow_return_key": "save",
+                          "width": 184,
+                          "label_editable": true,
+                          "id": "dec-8",
+                          "position": "middle",
+                          "y_pos": -20,
+                          "height": 20
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "parameters": {
+            "combinability": "auto",
+            "input_count": 1,
+            "output_count": 0,
+            "execmode": "default_par",
+            "preserve": -3,
+            "inputName": "Lnk_silver_products_out",
+            "inputcolProperties": [
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "INTEGER(10)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "product_id",
+                "TempOldColumnName": "product_id",
+                "ColumnName": "product_id",
+                "Length": 10,
+                "DataType": "INTEGER",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(255)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "product_name",
+                "TempOldColumnName": "product_name",
+                "ColumnName": "product_name",
+                "Length": 255,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "VARCHAR(128)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "category",
+                "TempOldColumnName": "category",
+                "ColumnName": "category",
+                "Length": 128,
+                "DataType": "VARCHAR",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": true,
+                "Metadata": "DECIMAL(12,2)",
+                "Scale": 2,
+                "TimeScale": 0,
+                "OldColumnName": "unit_price",
+                "TempOldColumnName": "unit_price",
+                "ColumnName": "unit_price",
+                "Length": 12,
+                "DataType": "DECIMAL",
+                "Key": false,
+                "Nullable": true
+              },
+              {
+                "Unicode": false,
+                "Description": " ",
+                "Signed": false,
+                "Metadata": "TIMESTAMP(26)",
+                "Scale": 0,
+                "TimeScale": 0,
+                "OldColumnName": "transformed_at",
+                "TempOldColumnName": "transformed_at",
+                "ColumnName": "transformed_at",
+                "Length": 26,
+                "DataType": "TIMESTAMP",
+                "Key": false,
+                "Nullable": true
+              }
+            ]
+          },
+          "connection": {
+            "ref": "2161dc98-e4a4-4195-8ca6-971b1172554c",
+            "project_ref": "6bff8367-7001-4c9c-923b-58d815283d2f",
+            "connData": {
+              "op": "existing-asset",
+              "stageName": "lakehouse",
+              "connectionName": "ibmas-watsonx-data-presto-con"
+            },
+            "properties": {
+              "write_mode": "write",
+              "table_action": "append",
+              "catalog_name": "iceberg_data",
+              "schema_name": "datastage_demo_silver_v2",
+              "table_name": "silver_products",
+              "part_type": "auto",
+              "showPartType": true,
+              "enableFlowAcpControl": true,
+              "node_number": 0,
+              "node_count": 1
+            }
+          }
+        }
+      ],
+      "app_data": {
+        "ui_data": {
+          "comments": []
+        }
+      }
+    }
+  ],
+  "schemas": [
+    {
+      "id": "dbfa33ba-fe40-4660-8528-0e9a6bffc4d6",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "customer_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "customer_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "first_name",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "first_name"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "last_name",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "last_name"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "email",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "email"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "signup_date",
+          "isSelected": false,
+          "type": "date",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DATE",
+            "is_unicode_string": false,
+            "type_code": "DATE"
+          },
+          "LastSchemaColumnName": "signup_date"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "country",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "country"
+        }
+      ]
+    },
+    {
+      "id": "b1a8e26e-e11d-4840-b0ce-ed775c93da5e",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "customer_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "customer_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "first_name",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "first_name"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "last_name",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "last_name"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "email",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "email"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "signup_date",
+          "isSelected": false,
+          "type": "date",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DATE",
+            "is_unicode_string": false,
+            "type_code": "DATE"
+          },
+          "LastSchemaColumnName": "signup_date"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "country",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "country"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "transformed_at",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "transformed_at"
+        }
+      ]
+    },
+    {
+      "id": "91e65868-429b-4200-83f6-1a28d6f25eda",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "customer_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "customer_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "first_name",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "first_name"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "last_name",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "last_name"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "email",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "email"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "signup_date",
+          "isSelected": false,
+          "type": "date",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DATE",
+            "is_unicode_string": false,
+            "type_code": "DATE"
+          },
+          "LastSchemaColumnName": "signup_date"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "country",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "country"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "transformed_at",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "transformed_at"
+        }
+      ]
+    },
+    {
+      "id": "b09fa57e-fe6e-463b-9d96-b6c6c357dc07",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "order_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "customer_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "customer_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_ts",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "order_ts"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_date",
+          "isSelected": false,
+          "type": "date",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DATE",
+            "is_unicode_string": false,
+            "type_code": "DATE"
+          },
+          "LastSchemaColumnName": "order_date"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 50,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "status",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "status"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 50,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "payment_method",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "payment_method"
+        }
+      ]
+    },
+    {
+      "id": "87e92c2a-3212-4c90-971a-605ba78cd71a",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "order_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "customer_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "customer_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_ts",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "order_ts"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_date",
+          "isSelected": false,
+          "type": "date",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DATE",
+            "is_unicode_string": false,
+            "type_code": "DATE"
+          },
+          "LastSchemaColumnName": "order_date"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 50,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "status",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "status"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 50,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "payment_method",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "payment_method"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "transformed_at",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "transformed_at"
+        }
+      ]
+    },
+    {
+      "id": "3be1a0b0-6abc-46e4-a4ee-d2679906c8ba",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "order_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "customer_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "customer_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_ts",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "order_ts"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_date",
+          "isSelected": false,
+          "type": "date",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DATE",
+            "is_unicode_string": false,
+            "type_code": "DATE"
+          },
+          "LastSchemaColumnName": "order_date"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 50,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "status",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "status"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 50,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "payment_method",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "payment_method"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "transformed_at",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "transformed_at"
+        }
+      ]
+    },
+    {
+      "id": "b7b9e67a-daca-4ef3-bb13-28e6b4a690e9",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_item_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "order_item_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "order_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "product_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "product_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "quantity",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "quantity"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 5,
+            "decimal_scale": 2,
+            "decimal_precision": 5,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "discount_pct",
+          "isSelected": false,
+          "type": "decimal(5,2)",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DECIMAL",
+            "is_unicode_string": false,
+            "type_code": "DECIMAL"
+          },
+          "LastSchemaColumnName": "discount_pct"
+        }
+      ]
+    },
+    {
+      "id": "7cadb3ae-0686-41a2-80b3-83f8e1f3d1a1",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_item_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "order_item_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "order_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "product_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "product_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "quantity",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "quantity"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 5,
+            "decimal_scale": 2,
+            "decimal_precision": 5,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "discount_pct",
+          "isSelected": false,
+          "type": "decimal(5,2)",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DECIMAL",
+            "is_unicode_string": false,
+            "type_code": "DECIMAL"
+          },
+          "LastSchemaColumnName": "discount_pct"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "transformed_at",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "transformed_at"
+        }
+      ]
+    },
+    {
+      "id": "bdd15bfa-bea6-4775-a3f2-e49f6d77e828",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_item_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "order_item_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "order_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "order_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "product_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "product_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "quantity",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "quantity"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 5,
+            "decimal_scale": 2,
+            "decimal_precision": 5,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "discount_pct",
+          "isSelected": false,
+          "type": "decimal(5,2)",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DECIMAL",
+            "is_unicode_string": false,
+            "type_code": "DECIMAL"
+          },
+          "LastSchemaColumnName": "discount_pct"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "transformed_at",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "transformed_at"
+        }
+      ]
+    },
+    {
+      "id": "018baf43-a364-468a-ad8d-0b6a9520ae9e",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "product_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "product_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "product_name",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "product_name"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 128,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "category",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "category"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 12,
+            "decimal_scale": 2,
+            "decimal_precision": 12,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "unit_price",
+          "isSelected": false,
+          "type": "decimal(12,2)",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DECIMAL",
+            "is_unicode_string": false,
+            "type_code": "DECIMAL"
+          },
+          "LastSchemaColumnName": "unit_price"
+        }
+      ]
+    },
+    {
+      "id": "07e9ca18-dcbf-4334-8111-104becbebe3a",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "product_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "product_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "product_name",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "product_name"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 128,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "category",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "category"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 12,
+            "decimal_scale": 2,
+            "decimal_precision": 12,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "unit_price",
+          "isSelected": false,
+          "type": "decimal(12,2)",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DECIMAL",
+            "is_unicode_string": false,
+            "type_code": "DECIMAL"
+          },
+          "LastSchemaColumnName": "unit_price"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "transformed_at",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "transformed_at"
+        }
+      ]
+    },
+    {
+      "id": "4fe3ec1f-4080-4a61-b843-16453fd346ad",
+      "fields": [
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 10,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "product_id",
+          "isSelected": false,
+          "type": "integer",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "INTEGER",
+            "is_unicode_string": false,
+            "type_code": "INT32"
+          },
+          "LastSchemaColumnName": "product_id"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 255,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "product_name",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "product_name"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 128,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "category",
+          "isSelected": false,
+          "type": "string",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "VARCHAR",
+            "is_unicode_string": false,
+            "type_code": "STRING"
+          },
+          "LastSchemaColumnName": "category"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 12,
+            "decimal_scale": 2,
+            "decimal_precision": 12,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": true
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "unit_price",
+          "isSelected": false,
+          "type": "decimal(12,2)",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "DECIMAL",
+            "is_unicode_string": false,
+            "type_code": "DECIMAL"
+          },
+          "LastSchemaColumnName": "unit_price"
+        },
+        {
+          "metadata": {
+            "item_index": 0,
+            "is_key": false,
+            "min_length": 0,
+            "max_length": 26,
+            "decimal_scale": 0,
+            "decimal_precision": 0,
+            "description": " ",
+            "TimeScale": 0,
+            "is_signed": false
+          },
+          "nullable": true,
+          "MisFieldProperties": "",
+          "name": "transformed_at",
+          "isSelected": false,
+          "type": "timestamp",
+          "app_data": {
+            "time_scale": 0,
+            "odbc_type": "TIMESTAMP",
+            "is_unicode_string": false,
+            "type_code": "DATETIME"
+          },
+          "LastSchemaColumnName": "transformed_at"
+        }
+      ]
+    }
+  ],
+  "runtimes": [
+    {
+      "id": "pxOsh",
+      "name": "pxOsh"
+    }
+  ],
+  "app_data": {}
+}

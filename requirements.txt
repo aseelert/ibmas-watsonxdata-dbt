@@ -1,0 +1,36 @@
+dbt-core>=1.12,<2.0
+dbt-watsonx-presto==0.1.2
+boto3>=1.34,<2.0
+presto-python-client==0.8.4
+python-dotenv>=1.0,<2.0
+requests>=2.31,<3.0
+mkdocs>=1.6,<2.0
+mkdocs-material>=9.5,<10.0
+confluent-kafka>=2.16,<3.0
+# Avro governance for the Confluent path: confluent-kafka's AvroSerializer/
+# AvroDeserializer encode/decode Avro using fastavro, and the SchemaRegistryClient
+# talks to Schema Registry over HTTP via httpx. Both are required so the producer
+# can register one Avro subject (<topic>-value) per Kafka topic.
+fastavro>=1.13,<2.0
+httpx>=0.26,<1.0
+psycopg2-binary>=2.9,<3.0
+
+# Optional: OpenLineage dbt integration — after every successful dbt
+# seed/run/test/build/snapshot scripts/02_dbt_env.sh calls
+# scripts/emit_openlineage_events.py which patches the Adapter enum at
+# runtime to recognise watsonx_presto and then emits lineage events to the
+# Marquez collector (OPENLINEAGE_URL).  No-ops unless OPENLINEAGE_URL is set.
+# NOTE: the dbt-ol CLI wrapper is NOT used (it doesn't support watsonx_presto).
+# Pin to the same major as dbt-core (<2.0) to avoid adapter breakage.
+openlineage-dbt>=1.54,<2.0
+
+# Optional: Databand (IBM Data Observability) dbt-run tracking, see
+# scripts/report_dbt_to_databand.py and airflow/README.md "Optional: Databand
+# tracking". Core package only — no Airflow dependency, so no version risk
+# here (unlike dbnd-airflow / dbnd-airflow-monitor, confirmed broken on
+# Airflow 3.x). No-ops at runtime unless DBND__CORE__DATABAND_URL is set.
+dbnd>=1.0,<2.0
+
+# MCP Server dependencies
+uv>=0.11,<1.0
+ibm-watsonxdata-dl-retrieval-mcp-server>=0.2.9,<1.0
