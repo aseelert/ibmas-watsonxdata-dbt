@@ -1,12 +1,14 @@
 # Data Product Hub
 
+**Enterprise view (conceptual).** A trusted Gold table is useful only if other teams can find it and ask for it. Data Product Hub is IBM's marketplace for exactly that. The workshop does not create a data product; this page shows what the step after Gold would look like.
+
 This workshop builds three Gold marts — `gold_daily_sales`,
 `gold_category_performance`, and `gold_customer_360` — and stops once they are
-queryable in Presto and Metabase. IBM Data Product Hub is aimed at the step
+queryable in [Presto](https://prestodb.github.io/docs/current/) and [Metabase](https://www.metabase.com/docs/latest/). IBM Data Product Hub is aimed at the step
 most demos skip: once a Gold mart is trustworthy, how does anyone *outside*
 the team that built it find it, understand what it means, and get access
 without emailing the data engineer? This page explains what Data Product Hub
-is, what it is not, and how it fits alongside IBM Knowledge Catalog (IKC) and
+is, what it is not, and how it fits alongside [IBM Knowledge Catalog](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x) (IKC) and
 Manta Data Lineage, which the [lineage](../lineage.md) and
 [catalog and governance](../catalog-governance.md) pages already cover.
 
@@ -19,7 +21,7 @@ explicit way to request access. The alternative — the default state of most
 warehouses — is a schema full of tables that only the original author fully
 understands, discoverable only by asking around.
 
-Take `gold_customer_360` from this workshop as a concrete example. As a dbt
+Take `gold_customer_360` from this workshop as a concrete example. As a [dbt](https://docs.getdbt.com/)
 model it is just a view joining customers, orders, and order items behind the
 scenes. As a **data product** it would additionally carry:
 
@@ -28,7 +30,7 @@ scenes. As a **data product** it would additionally carry:
   and spend, refreshed nightly from Silver")
 - Lineage showing it descends from the four raw CSV seeds through Bronze and
   Silver — the same graph the [lineage page](../lineage.md) generates with
-  `dbt docs`, OpenLineage, or Manta
+  `dbt docs`, [OpenLineage](https://openlineage.io/docs/), or Manta
 - A **data contract**: the schema and refresh cadence a consumer can rely on,
   so a downstream team building a dashboard is not silently broken by a column
   rename
@@ -44,7 +46,7 @@ covered in [Lakehouse and medallion](../foundations.md).
 
 !!! warning "Verify with IBM"
     IBM's product marketing states Data Product Hub "is included in the IBM
-    watsonx.data premium edition," which reads as bundling into a specific
+    [watsonx.data](https://www.ibm.com/docs/en/watsonxdata) premium edition," which reads as bundling into a specific
     edition rather than a separately purchasable product. This workshop's
     cluster is not confirmed to be on that edition, and public marketing pages
     did not resolve a definitive standalone-vs-bundled licensing answer.
@@ -77,7 +79,7 @@ Data Product Hub does not compete with IBM Knowledge Catalog or Manta Data
 Lineage — it sits on top of them, inside the broader **watsonx.data
 intelligence** umbrella that also covers governance and metadata management
 (see [Open source and IBM platform](../platform-choice.md) for how that
-umbrella compares to this workshop's OpenMetadata/OpenLineage stack).
+umbrella compares to this workshop's [OpenMetadata](https://docs.open-metadata.org/)/OpenLineage stack).
 
 - **IBM Knowledge Catalog (IKC)** is where a term, a business glossary
   category, and column-level classifications get defined and governed — the
@@ -110,34 +112,11 @@ umbrella compares to this workshop's OpenMetadata/OpenLineage stack).
 
 ## How this would sit on top of the workshop pipeline
 
-```mermaid
-flowchart LR
-    subgraph Pipeline["This workshop's medallion pipeline"]
-        Raw["Raw seeds\ncustomers, products,\norders, order_items"] --> Bronze["Bronze"]
-        Bronze --> Silver["Silver"]
-        Silver --> Gold["Gold marts\ngold_daily_sales\ngold_category_performance\ngold_customer_360"]
-    end
-
-    subgraph Governance["Governance layer (watsonx.data intelligence)"]
-        IKC["IBM Knowledge Catalog\nterms, classifications"]
-        Manta["Manta Data Lineage\ncross-system lineage evidence"]
-    end
-
-    subgraph DPH["Data Product Hub"]
-        Contract["Data contract\nschema, quality, terms of use"]
-        Marketplace["Self-serve marketplace\nsearch + access requests"]
-    end
-
-    Gold -. "packaged as a product" .-> Contract
-    IKC -. "term + classification metadata" .-> Contract
-    Manta -. "lineage evidence" .-> Contract
-    Contract --> Marketplace
-    Marketplace --> Consumer["Consuming team\n(BI, data science, another app)"]
-```
+--8<-- "docs/snippets/ent-dph.html"
 
 ## Where this leaves the workshop
 
-Nothing in this repository's dbt, Spark, or streaming paths changes to
+Nothing in this repository's dbt, [Spark](https://spark.apache.org/docs/latest/), or streaming paths changes to
 support Data Product Hub — it is a governance layer a customer would add on
 the already-built Gold marts, not a fourth ingestion path alongside the ones
 in [Delivery-path decision](../delivery-options.md). The honest framing for a
@@ -155,3 +134,10 @@ scope need confirmation with IBM before a customer commits to it.
 - [watsonx.data intelligence on Software Hub 5.4.x](https://www.ibm.com/docs/en/software-hub/5.4.x?topic=services-watsonxdata-intelligence)
 - [IBM Knowledge Catalog on Software Hub 5.4.x](https://www.ibm.com/docs/en/software-hub/5.4.x?topic=services-knowledge-catalog)
 - [Manta Data Lineage on Software Hub 5.4.x](https://www.ibm.com/docs/en/software-hub/5.4.x?topic=services-manta-data-lineage)
+
+Official documentation of the products named on this page: [Marquez](https://marquezproject.github.io/marquez/).
+
+## Where to go next
+
+Back: [Manta Data Lineage](manta-lineage.md)  
+Next: [Data quality and SLAs](data-quality-slas.md)

@@ -51,3 +51,6 @@ watsonx_data/*.json.bck
 .DS_Store
 **/.DS_Store
 ~$*
+
+# real customer names to mask in the docs: never committed
+.docs-redaction.local.yml

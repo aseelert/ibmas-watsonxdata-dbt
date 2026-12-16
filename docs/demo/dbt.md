@@ -1,25 +1,20 @@
 # Reference path — dbt and Presto
 
+**Step 4 of 12: Transform it with dbt.** This is the main road of the workshop. [dbt](https://docs.getdbt.com/) turns plain SQL files into the Bronze, Silver and Gold tables and tests them, and [Presto](https://prestodb.io/docs/current/) runs the SQL. We walk through the real model files so that every claim can be checked in code, and you finish able to run one layer, one model, or the whole build. The settings it reads are in the [full .env example](../configure.md#full-env-example).
+
 dbt is the workshop's reference implementation of the medallion pattern. Every
 model here is an ordinary SQL `SELECT` statement — dbt's job is to resolve the
 dependency graph between them, decide whether each one becomes a table or a
 view, and run the tests attached to it. The engine that actually executes the
-SQL is Presto, querying the same Iceberg tables on MinIO that the Spark and
-Confluent paths write to. This page walks through the real model files in
+SQL is [Presto](https://prestodb.github.io/docs/current/), querying the same [Iceberg](https://iceberg.apache.org/docs/latest/) tables on [MinIO](https://min.io/docs/minio/linux/index.html) that the [Spark](https://spark.apache.org/docs/latest/) and
+[Confluent](https://docs.confluent.io/platform/current/overview.html) paths write to. This page walks through the real model files in
 `01-dbt/models/` so every claim below traces to code you can open yourself.
 
 ```bash
 bin/demo dbt build
 ```
 
-```mermaid
-flowchart LR
-  A[CSV seeds\n01-dbt/seeds/] -->|dbt seed| B[iceberg_data.dbt_demo_raw]
-  B -->|Bronze models| C[iceberg_data.dbt_demo_bronze]
-  C -->|Silver models| D[iceberg_data.dbt_demo_silver]
-  D -->|Gold models| E[iceberg_data.dbt_demo_gold]
-  E -->|dbt test| F[schema tests]
-```
+--8<-- "docs/snippets/dbt-flow.html"
 
 The four seed files are small on purpose — this is a teaching fixture, not a
 scale test: `01-dbt/seeds/raw_customers.csv` (50 rows), `raw_products.csv` (20
@@ -190,7 +185,7 @@ and `gold_customer_360` are plain `view`s rather than materialized views —
 automatically if that gains support later.
 
 !!! warning "Verify with IBM"
-    Whether and when Presto's Iceberg connector on watsonx.data will add
+    Whether and when Presto's Iceberg connector on [watsonx.data](https://www.ibm.com/docs/en/watsonxdata) will add
     materialized-view support is a roadmap question, not something this repo
     can confirm — check the current watsonx.data or Presto release notes with
     IBM before promising it to a customer.
@@ -231,50 +226,7 @@ bin/demo dbt test --select silver+         # one model and everything downstream
 
 ## 5. Bronze → Silver → Gold, this path specifically
 
-```mermaid
-flowchart LR
-  subgraph Seeds
-    S1[raw_customers.csv]
-    S2[raw_products.csv]
-    S3[raw_orders.csv]
-    S4[raw_order_items.csv]
-  end
-
-  subgraph Bronze [Bronze — typed passthrough + audit columns]
-    B1[bronze_customers]
-    B2[bronze_products]
-    B3[bronze_orders]
-    B4[bronze_order_items]
-  end
-
-  subgraph Silver [Silver — cast, clean, join]
-    C1[silver_customers]
-    C2[silver_products]
-    C3[silver_orders]
-    C4[silver_order_items]
-    E[silver_sales_enriched]
-  end
-
-  subgraph Gold [Gold — business marts]
-    G1[gold_daily_sales]
-    G2[gold_category_performance]
-    G3[gold_customer_360]
-  end
-
-  S1 --> B1 --> C1
-  S2 --> B2 --> C2
-  S3 --> B3 --> C3
-  S4 --> B4 --> C4
-
-  C1 --> E
-  C2 --> E
-  C3 --> E
-  C4 --> E
-
-  E --> G1 --> G2
-  E --> G3
-  C1 --> G3
-```
+--8<-- "docs/snippets/dbt-models.html"
 
 ## 6. Where dbt fits, and where it doesn't
 
@@ -295,3 +247,8 @@ References: [dbt SQL models](https://docs.getdbt.com/docs/build/sql-models),
 [materializations](https://docs.getdbt.com/docs/build/materializations),
 [seeds](https://docs.getdbt.com/docs/build/seeds), and
 [`dbt build`](https://docs.getdbt.com/reference/commands/build).
+
+## Where to go next
+
+Back: [Choose how to build it](delivery-options.md)  
+Next: [Transform it with Spark](spark.md)

@@ -1,5 +1,7 @@
 # Confluent, Flink, and the managed alternative
 
+**Enterprise view (conceptual).** The workshop runs plain Apache Flink next to Apache Kafka. Vendors sell managed versions of both. This page explains who packages what, so you can answer the question why not the managed one.
+
 The [Event alternative](../streaming.md) page already runs a real, self-managed
 streaming stack: Confluent Platform's community-licensed Kafka and Schema
 Registry images, plus a self-built Apache Flink image this workshop starts,
@@ -24,7 +26,7 @@ Flink.
 
 **Confluent** is a company whose core product is a commercial layer built
 around Apache Kafka: Confluent Platform (self-managed) and Confluent Cloud
-(fully managed SaaS), plus adjacent capabilities like Schema Registry, ksqlDB,
+(fully managed SaaS), plus adjacent capabilities like [Schema Registry](https://docs.confluent.io/platform/current/schema-registry/index.html), ksqlDB,
 and Tableflow (see [Event alternative](../streaming.md) for how this
 workshop uses Confluent Platform's Kafka and Schema Registry images without
 Tableflow or managed Flink). Since 2023, Confluent has also sold and operated
@@ -56,7 +58,7 @@ Confluent or IBM ownership.
 !!! warning "Verify with IBM"
     Whether IBM plans to keep selling Confluent Cloud for Apache Flink under
     the Confluent brand, rebrand it as an IBM/watsonx.data product, or fold
-    it into watsonx.data integration's DataStage real-time flows / StreamSets
+    it into [watsonx.data](https://www.ibm.com/docs/en/watsonxdata) integration's [DataStage](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x) real-time flows / StreamSets
     story (see [watsonx.data integration](integration.md)) was not confirmed
     in this research pass — ibm.com/docs pages on this topic returned
     access-restricted responses, and the acquisition only closed on
@@ -93,34 +95,13 @@ comparison in this workshop (see the streaming table on
 less to operate versus less control over exactly what runs, in exchange for a
 usage-based bill instead of engineering time.
 
-```mermaid
-flowchart TB
-    subgraph ASF["Apache Software Foundation — Apache License 2.0"]
-        Flink["Apache Flink\ngeneral-purpose batch + streaming engine"]
-    end
-
-    subgraph Vendors["Commercial vendors — sell/operate Flink, don't govern it"]
-        ConfluentFlink["Confluent Cloud for Apache Flink\nIBM, since 2026-03-17 — fully managed, SQL/Table API only, CFU-billed"]
-        ConfluentPlatformFlink["Confluent Platform's Flink integration\nIBM, since 2026-03-17 — self-managed"]
-        Ververica["Ververica Platform\nindependent Flink vendor, no Confluent/IBM tie"]
-    end
-
-    ThisWorkshop["This workshop's self-managed Flink\n04-confluent-streaming/confluent/flink/"]
-
-    Flink -. "packaged & billed by" .-> ConfluentFlink
-    Flink -. "packaged & supported by" .-> ConfluentPlatformFlink
-    Flink -. "packaged & supported by" .-> Ververica
-    Flink -. "run directly, no vendor layer" .-> ThisWorkshop
-
-    style Flink fill:#eef2fb,stroke:#3f51b5
-    style ThisWorkshop fill:#fdf2e3,stroke:#b26a00
-```
+--8<-- "docs/snippets/ent-flink.html"
 
 ## Tableflow is a different product, not a Flink alternative
 
 It is easy to conflate Tableflow with Flink because both sit between Kafka
 and a lakehouse table, but they solve different problems. Tableflow
-materializes an existing Kafka topic as an Iceberg or Delta table — a
+materializes an existing Kafka topic as an [Iceberg](https://iceberg.apache.org/docs/latest/) or Delta table — a
 topic-to-table bridge with no custom transformation logic. Flink is a
 compute engine that can filter, join, and aggregate events *before* anything
 is written anywhere. This workshop's Flink SQL jobs do both jobs at once —
@@ -158,7 +139,7 @@ See also [Open source and IBM platform](../platform-choice.md) for how this
 same cloud/platform/open-source framing extends across both the lakehouse and
 streaming sides of the workshop, and
 [Delivery-path decision](../delivery-options.md) for how the streaming path
-fits next to dbt, Spark, and DataStage as alternative ways to build the same
+fits next to [dbt](https://docs.getdbt.com/), [Spark](https://spark.apache.org/docs/latest/), and DataStage as alternative ways to build the same
 Gold contract.
 
 ## References
@@ -171,3 +152,8 @@ Gold contract.
 - [Confluent Platform overview](https://docs.confluent.io/platform/current/overview.html)
 - [Confluent Community License FAQ](https://www.confluent.io/confluent-community-license-faq/)
 - [Tableflow overview](https://docs.confluent.io/cloud/current/topics/tableflow/overview.html)
+
+## Where to go next
+
+Back: [Data quality and SLAs](data-quality-slas.md)  
+Next: [Cloud, platform or open source](cloud-platform-opensource.md)

@@ -1,9 +1,11 @@
 # watsonx.data Intelligence
 
-This workshop already runs a governance-and-quality story of its own: OpenMetadata
+**Enterprise view (conceptual).** After the data is built and traced, who owns it and who may use it? IBM's answer is the governance and catalog family called [watsonx.data](https://www.ibm.com/docs/en/watsonxdata) intelligence. No code in this repository runs it. This page says what it adds next to the open-source catalog of the workshop.
+
+This workshop already runs a governance-and-quality story of its own: [OpenMetadata](https://docs.open-metadata.org/)
 catalogs the pipeline (see [Catalog, quality, and governance](../catalog-governance.md)),
-dbt's own tests enforce data quality (see [Data quality and SLAs](data-quality-slas.md)),
-and OpenLineage/Marquez record runtime lineage (see
+[dbt](https://docs.getdbt.com/)'s own tests enforce data quality (see [Data quality and SLAs](data-quality-slas.md)),
+and [OpenLineage](https://openlineage.io/docs/)/Marquez record runtime lineage (see
 [Lineage methods](../lineage.md)). **watsonx.data intelligence** is IBM's name for the
 licensed product that does a related job — it is not something this workshop's
 cluster runs, and this page is explicit about what could and could not be
@@ -13,9 +15,9 @@ verified from IBM's own documentation while writing it.
 
 Think of watsonx.data intelligence as the "know what you have, trust it, and
 share it" layer that IBM sells next to the lakehouse itself. Where
-[watsonx.data](../lakehouse-basics.md) stores and queries the data (Iceberg
-tables, Presto, Spark) and [watsonx.data integration](integration.md) moves
-and transforms it (DataStage, StreamSets, and friends), watsonx.data
+[watsonx.data](../lakehouse-basics.md) stores and queries the data ([Iceberg](https://iceberg.apache.org/docs/latest/)
+tables, [Presto](https://prestodb.github.io/docs/current/), [Spark](https://spark.apache.org/docs/latest/)) and [watsonx.data integration](integration.md) moves
+and transforms it ([DataStage](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x), StreamSets, and friends), watsonx.data
 intelligence is aimed at the questions that come after the data already
 exists somewhere: What does this column actually mean? Who owns it? Can I
 trust the number in this dashboard? Can someone outside my team find and use
@@ -91,7 +93,7 @@ workshop rather than delivered as one licensed product with one UI:
 | --- | --- | --- | --- |
 | Technical catalog | OpenMetadata ingests dbt artifacts and table metadata (see [Catalog, quality, and governance](../catalog-governance.md)) | Governance and Catalog capability (former IKC) | **Overlap**, at the technical-catalog level. IKC adds a business glossary, classification, and steward workflow that OpenMetadata's ingestion alone does not enforce. |
 | Data quality | dbt schema tests (`not_null`, `unique`, `relationships`, `accepted_values`) plus `reconcile_gold.py`'s cross-engine parity check (see [Data quality and SLAs](data-quality-slas.md)) | Profiling, cleansing, validation rules, running on the DataStage Enterprise engine | **Partial overlap.** dbt tests genuinely catch broken keys and bad values; they do not score an asset, trend that score over time, or let a non-technical steward author a new rule without touching YAML and re-running dbt. |
-| Lineage | dbt's own dependency graph plus OpenLineage events collected by Marquez — real, running evidence of what actually executed (see [Lineage methods](../lineage.md)) | Manta Data Lineage — code/metadata parsing across many tools, including ones this workshop's runtime lineage never touches, but with its own scanner-coverage gaps (see [Manta Data Lineage](manta-lineage.md)) | **Complementary, not redundant.** Marquez proves what ran; Manta (in principle) shows what the code says should happen, further upstream and across more tools — neither replaces the other. |
+| Lineage | dbt's own dependency graph plus OpenLineage events collected by [Marquez](https://marquezproject.github.io/marquez/) — real, running evidence of what actually executed (see [Lineage methods](../lineage.md)) | Manta Data Lineage — code/metadata parsing across many tools, including ones this workshop's runtime lineage never touches, but with its own scanner-coverage gaps (see [Manta Data Lineage](manta-lineage.md)) | **Complementary, not redundant.** Marquez proves what ran; Manta (in principle) shows what the code says should happen, further upstream and across more tools — neither replaces the other. |
 | Data product packaging | Not present — Gold marts are queryable tables/views with no owner metadata, contract, or self-serve access request flow | Data Product Hub (see [Data Product Hub](data-product-hub.md)) | **Genuine gap.** Nothing in this repository packages a Gold mart as a discoverable, requestable product. |
 | Conversational / gen-AI metadata assistant | Not present | Data Intelligence Assistant, gen-AI-assisted glossary generation, semantic search | **Genuine gap**, and not something an open-source substitution was attempted for in this workshop. |
 
@@ -107,53 +109,7 @@ above.
 
 ## Where it sits relative to the lakehouse, Integration, and Manta
 
-```mermaid
-flowchart TB
-    subgraph Sources["Sources"]
-        CSV["4 seed CSVs\ncustomers, products,\norders, order_items"]
-    end
-
-    subgraph WXD["watsonx.data (lakehouse)"]
-        Iceberg["Iceberg tables on MinIO\nqueried via Presto/Spark"]
-    end
-
-    subgraph WXI["watsonx.data integration"]
-        DataStage["DataStage\ngraphical batch/real-time ETL"]
-    end
-
-    subgraph WDI["watsonx.data intelligence"]
-        IKC["Governance and Catalog\n(formerly IBM Knowledge Catalog)"]
-        Manta["Manta Data Lineage"]
-        Quality["Data quality\n(DataStage Enterprise engine,\nrules-only unless licensed)"]
-        DPH["Data Product Hub"]
-        Agentic["Agentic Data Intelligence\n(gen-AI glossary, search, assistant)"]
-    end
-
-    subgraph OSS["This workshop's open-source stack"]
-        OM["OpenMetadata"]
-        DbtTests["dbt schema tests"]
-        Marquez["Marquez / OpenLineage"]
-    end
-
-    CSV --> DataStage --> Iceberg
-    CSV -. "dbt / Spark / Kafka paths\n(see delivery-options.md)" .-> Iceberg
-
-    Iceberg -. "cataloged by" .-> IKC
-    Iceberg -. "cataloged by" .-> OM
-    Iceberg -. "quality-checked by" .-> Quality
-    Iceberg -. "quality-checked by" .-> DbtTests
-    Iceberg -. "traced by" .-> Manta
-    Iceberg -. "traced by" .-> Marquez
-    Iceberg -. "packaged by" .-> DPH
-
-    IKC --- Manta
-    IKC --- Quality
-    IKC --- DPH
-    IKC --- Agentic
-
-    style WDI fill:#f5f5f5
-    style OSS fill:#f5f5f5
-```
+--8<-- "docs/snippets/ent-intelligence.html"
 
 watsonx.data, watsonx.data integration, and watsonx.data intelligence are
 three separate service families under the same Software Hub umbrella, not
@@ -180,3 +136,8 @@ on this workshop's other [enterprise pages](manta-lineage.md), such as
 [Manta Data Lineage](manta-lineage.md) and
 [watsonx.data Integration](integration.md). Re-check them against a
 currently-reachable page before quoting exact feature details to a customer.
+
+## Where to go next
+
+Back: [What IBM's packaged products add](overview.md)  
+Next: [watsonx.data Integration](integration.md)

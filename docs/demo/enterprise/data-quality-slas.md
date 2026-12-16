@@ -1,8 +1,10 @@
 # Data quality and SLAs
 
+**Enterprise view (mixed).** Do you trust the numbers? The dbt tests and the reconcile script are real and run in this repository. Quality scores, rule authoring and alerts on freshness are not covered, and this page says so plainly.
+
 Every path in this workshop ends at the same three Gold marts —
 `gold_daily_sales`, `gold_category_performance`, `gold_customer_360` — and a
-dashboard built on top of them in Metabase. None of that is worth anything if
+dashboard built on top of them in [Metabase](https://www.metabase.com/docs/latest/). None of that is worth anything if
 the numbers cannot be trusted. This page explains what a data SLA actually is,
 shows the concrete quality checks already wired into this repository, and is
 honest about the gap between "dbt tests pass" and what IBM's governance
@@ -31,8 +33,8 @@ turn "the dashboard shows a number" into "the number is defensible."
 !!! warning "Verify with IBM"
     This research could not confirm that IBM ships a distinct, named "data
     SLA" feature (e.g., contractual freshness/uptime targets with automated
-    breach alerting) in watsonx.data, watsonx.data intelligence, IBM
-    Knowledge Catalog, or DataStage — as opposed to the quality *scoring* and
+    breach alerting) in [watsonx.data](https://www.ibm.com/docs/en/watsonxdata), watsonx.data intelligence, IBM
+    Knowledge Catalog, or [DataStage](https://www.ibm.com/docs/en/cloud-paks/cp-data/5.3.x) — as opposed to the quality *scoring* and
     *monitoring* capabilities described in the table below, which are better
     documented. Confirm directly with IBM whether a first-class SLA construct
     exists on your Software Hub version before promising one to a customer.
@@ -57,7 +59,7 @@ today:
 | `accepted_values` (domain constraint) | Silver order status | `silver_orders.status` must be one of `completed`, `returned`, `pending`, `cancelled` |
 | `not_null` on grain columns | Gold | `gold_daily_sales.order_date`, `gold_daily_sales.category` |
 
-These are real dbt data tests — compiled to SQL, run against Presto, and they
+These are real dbt data tests — compiled to SQL, run against [Presto](https://prestodb.github.io/docs/current/), and they
 fail the build (non-zero exit) the moment a row violates them. That is a
 legitimate, code-first analog to a quality rule: version-controlled, run on
 every `dbt build`, and visible in `docs/scripts.md`-documented commands
@@ -98,41 +100,14 @@ exits non-zero on any discrepancy — safe to drop into CI, and this is exactly
 how [Validate and reconcile](../operations.md) uses it.
 
 What this script proves: the same four seed CSVs, pushed through three
-independent compute engines (dbt/Presto, Spark, and Confluent's
-Flink+Spark/DataStage path), converge on **bit-identical** Gold output. What
+independent compute engines (dbt/Presto, [Spark](https://spark.apache.org/docs/latest/), and [Confluent](https://docs.confluent.io/platform/current/overview.html)'s
+[Flink](https://nightlies.apache.org/flink/flink-docs-stable/)+Spark/DataStage path), converge on **bit-identical** Gold output. What
 it does *not* prove: that the source data itself is complete, valid, or
 free of duplicates — it is a parity check on already-produced output, not a
 column-level validation of raw input. A bug present in all three engines
 identically would still show a clean `PASS`.
 
-```mermaid
-flowchart TB
-    subgraph Sources["Raw seeds"]
-        Seeds["4 CSVs\ncustomers · products\norders · order_items"]
-    end
-
-    Seeds --> Bronze["Bronze\n(ingestion metadata only)"]
-    Bronze --> Silver["Silver\nnot_null / unique\nrelationships\naccepted_values"]
-    Silver --> GoldDbt["Gold — dbt\ngold_daily_sales\ngold_category_performance\ngold_customer_360"]
-    Silver -.-> GoldSpark["Gold — Spark"]
-    Silver -.-> GoldConfluent["Gold — Confluent\n(Flink + Spark/DataStage)"]
-
-    GoldDbt --> Reconcile["reconcile_gold.py\nsymmetric EXCEPT, both directions"]
-    GoldSpark --> Reconcile
-    GoldConfluent --> Reconcile
-    Reconcile --> Verdict{"All counts = 0?"}
-    Verdict -->|Yes| Pass["PASS — engines agree"]
-    Verdict -->|No| Fail["FAIL — actionable diff, non-zero exit"]
-
-    Pass --> Metabase["Metabase dashboards"]
-
-    subgraph Gap["Not covered by this workshop"]
-        Rules["Per-column quality\nscoring / rule authoring"]
-        SLA["Tracked freshness / uptime\nSLA with breach alerting"]
-    end
-
-    Reconcile -.->|"does not check"| Gap
-```
+--8<-- "docs/snippets/ent-quality.html"
 
 ## What IBM's quality/SLA tooling adds on top
 
@@ -194,3 +169,8 @@ becomes something a consumer outside the team can discover and trust.
 - [IBM Knowledge Catalog on Software Hub 5.4.x](https://www.ibm.com/docs/en/software-hub/5.4.x?topic=services-knowledge-catalog)
 - [DataStage on Software Hub 5.4.x](https://www.ibm.com/docs/en/software-hub/5.4.x?topic=services-datastage)
 - This repository: [`scripts/reconcile_gold.py`](https://github.com/aseelert/ibmas-watsonxdata-dbt/blob/main/scripts/reconcile_gold.py), [`01-dbt/models/silver/schema.yml`](https://github.com/aseelert/ibmas-watsonxdata-dbt/blob/main/01-dbt/models/silver/schema.yml), [`01-dbt/models/gold/schema.yml`](https://github.com/aseelert/ibmas-watsonxdata-dbt/blob/main/01-dbt/models/gold/schema.yml), [`01-dbt/models/bronze/bronze_sources.yml`](https://github.com/aseelert/ibmas-watsonxdata-dbt/blob/main/01-dbt/models/bronze/bronze_sources.yml)
+
+## Where to go next
+
+Back: [Data Product Hub](data-product-hub.md)  
+Next: [Confluent, Flink and the managed alternative](confluent-vs-flink.md)

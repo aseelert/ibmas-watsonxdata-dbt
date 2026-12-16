@@ -13,11 +13,11 @@ Documentation, with a step by step guide and screenshots: <https://aseelert.gith
 |---|---|---|
 | Question | Which way should I build and deliver lakehouse data? | How do I run a lakehouse from a blank cluster and govern it? |
 | Data | Retail | Manufacturing (SAP, Babtec, OPC-UA) |
-| Paths | dbt, Spark, Kafka + Flink, compared | dbt, Spark, optional Kafka |
-| Governance | Overview | Full IBM Knowledge Catalog automation |
+| Paths | dbt, Spark, Kafka + Flink, cpdctl and DataStage, compared | dbt, Spark, optional Kafka |
+| Governance | A small governance model, plus project, connection, import and enrichment (`bin/demo ikc`) | Full IBM Knowledge Catalog automation |
 | Automation | Step by step | `bin/demo run-all`, one resumable command |
 
-Details: [Which repository?](https://aseelert.github.io/ibmas-watsonxdata-dbt/which-repo/).
+Details: [Running both demos](https://aseelert.github.io/ibmas-watsonxdata-dbt/parallel-demos/) ([source](docs/parallel-demos.md)).
 
 > Independent demo, not an official IBM product. Hosts, users and passwords in the examples are placeholders (`cluster.example.com`); real values live only in your own `.env`, which is git-ignored.
 
@@ -44,7 +44,7 @@ bin/demo docker status                  # verify all containers are up
 ```
 
 Use `bin/demo --help` for all supported commands. The complete walkthrough is at
-[docs/demo/setup.md](docs/demo/setup.md) and the published MkDocs site.
+[docs/quickstart.md](docs/quickstart.md) and the published MkDocs site.
 
 ## Demo access
 
@@ -61,7 +61,7 @@ All services share one Docker project (`ibmas-watsonxdata-dbt`) — visible as a
 single group in OrbStack. Check status with `bin/demo docker status`.
 
 The full UI/API port index and presentation order are in
-[docs/demo/access.md](docs/demo/access.md).
+[docs/reference.md](docs/reference.md).
 
 ## Layout
 

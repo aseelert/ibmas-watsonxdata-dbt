@@ -1,0 +1,8 @@
+title: watsonx.data dbt Workshop
+brand: watsonx.data dbt
+headline: One retail dataset, five ways to build the same lakehouse, side by side on IBM watsonx.data.
+description: "Retail medallion lakehouse on IBM watsonx.data: the same four CSV files built by dbt, Spark, Confluent (Kafka and Flink), cpdctl and DataStage into separate Iceberg schemas, with lineage and governance."
+homepage: https://aseelert.github.io/ibmas-watsonxdata-dbt/
+topics: [watsonx-data, ibm, dbt, apache-iceberg, lakehouse, medallion-architecture, spark, kafka, flink, openlineage, data-governance, mkdocs]
+chips: [dbt, Spark, Kafka and Flink, Iceberg]
+footer: Open source under the Apache License 2.0. Demo asset, provided as-is.

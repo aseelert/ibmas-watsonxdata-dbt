@@ -1,0 +1,907 @@
+# Every option of the project. scripts/options-doc.py turns this into docs/configure.md and docs/assets/options.json.
+# Fields: name, required, default, example, meaning, as (env | flag) + flag, type (toggle | value),
+#         enabled / disabled (toggles; not on/off, YAML reads those as true/false), requires [option names], needs [text], creates [text], conflicts [option names].
+#
+env_file: .env.example
+command: bin/demo setup
+targets: [docs/configure.md]
+
+# Variables whose VALUE is cluster-specific or secret. The page shows "your value", options.json carries no default.
+redact_values:
+  - WXD_USER
+  - WXD_API_KEY
+  - WXD_HOST
+  - WXD_INSTANCE_ID
+  - WXD_PRESTO_ENGINE_ID
+  - WXD_CPD_HOST
+  - WXD_CPD_AUTH_URL
+  - WXD_CPD_USERNAME
+  - WXD_CPD_PASSWORD
+  - WXD_OPENSHIFT_CONSOLE
+  - WXD_OPENSHIFT_API
+  - WXD_OC_PASSWORD
+  - WXD_OC_TOKEN
+  - WXD_ZEN_API_KEY
+  - WXD_SPARK_ENGINE_ID
+  - WXD_SPARK_ENGINE_ENDPOINT
+  - WXD_SPARK_APPLICATIONS_ENDPOINT
+  - WXD_SPARK_BEARER_TOKEN
+  - WXD_DATASTAGE_PROJECT_ID
+  - PG_PASSWORD
+  - DBND__CORE__DATABAND_URL
+  - DBND__CORE__DATABAND_ACCESS_TOKEN
+  - CLUSTER_BASTION_HOST
+  - CLUSTER_APP_DOMAIN
+  - WXD_BASTION_IP
+  - WXD_CLUSTER_BASE_DOMAIN
+  - WXD_CLUSTER_APPS_DOMAIN
+
+groups:
+  # ------------------------------------------------------------------ switches
+  - title: Parts and paths (bin/demo switches)
+    intro: >-
+      Nothing in this table is a line in `.env`. These are the commands and the compose profile that decide what runs. The dbt path always
+      works on its own; every other row adds one part. Docker is only needed for the parts marked as containers.
+    options:
+      - name: PART_METABASE
+        as: flag
+        flag: bin/demo docker start metabase
+        meaning: The Metabase dashboard on port 3000, with its own Postgres and a one-shot provisioner that builds the Presto data source and three charts.
+        enabled: Metabase starts and the provisioner creates the admin login and the Presto data source from your WXD_* values.
+        disabled: No dashboard. Nothing else depends on it, except the OpenMetadata pass that reads BI lineage from Metabase, which is then skipped.
+        requires: [WXD_API_KEY, MB_SETUP_PASSWORD]
+        needs: ["Docker with Compose v2", "dbt Gold tables already built"]
+        creates: ["volume metabase-postgres-data", "Metabase admin login and Presto data source"]
+      - name: PART_AIRFLOW
+        as: flag
+        flag: bin/demo docker start airflow
+        meaning: Airflow 3 on port 8082 with two hourly DAGs, one for dbt and one for Spark. Both are created paused.
+        enabled: Airflow starts (init, API server, scheduler, DAG processor) and the DAGs appear in the UI. Login is the lab default admin / admin.
+        disabled: No orchestration. You run every step by hand with bin/demo.
+        requires: [WXD_API_KEY]
+        needs: ["Docker with Compose v2", "bin/demo docker build once (builds the Airflow image)"]
+        creates: ["volumes airflow-postgres-data, airflow-logs, airflow-plugins", "DAGs dbt_medallion_hourly and spark_medallion_hourly (paused)"]
+      - name: PART_LINEAGE
+        as: flag
+        flag: bin/demo docker start lineage
+        meaning: A local Marquez (OpenLineage backend) with its web UI on port 3001 and API on 5010.
+        enabled: Marquez starts. With OPENLINEAGE_URL set, every dbt seed, run, test, build or snapshot sends its lineage afterwards.
+        disabled: dbt runs as plain dbt, with no lineage and no overhead.
+        requires: [OPENLINEAGE_URL]
+        needs: ["Docker with Compose v2"]
+        creates: ["volume marquez-db-data", "namespace dbt_demo in Marquez after the first dbt run"]
+      - name: PART_CATALOG
+        as: flag
+        flag: bin/demo docker start catalog
+        meaning: OpenMetadata (MySQL, Elasticsearch, server on 8585, its own ingestion Airflow on 8080). The command bin/demo catalog starts these containers itself and then runs the ingestion.
+        enabled: The catalog starts. OM_FERNET_KEY is generated into .env on the first start.
+        disabled: No data catalog UI.
+        needs: ["Docker with Compose v2", "dbt artifacts from scripts/07a_prepare_openmetadata_dbt_artifacts.py for the dbt lineage pass"]
+        creates: ["OM_FERNET_KEY in .env", "bind folder 07-openmetadata/openmetadata/docker-volume/db-data", "volumes es-data and ingestion-volume-*"]
+      - name: PART_STREAMING
+        as: flag
+        flag: bin/demo streaming
+        meaning: >-
+          Bring up the Confluent stack: Kafka (KRaft, one node), Schema Registry, Kafbat UI, Iceberg REST, and Flink (job manager, task manager, SQL gateway).
+          It also builds the Flink image, creates the MinIO route and the Java truststore, creates 8 topics and produces the 1704 seed rows.
+        enabled: Seven containers start and the four raw topics hold the retail rows. bin/demo docker start streaming starts the containers only, without topics or seed.
+        disabled: No Kafka or Flink.
+        requires: [WXD_OBJECT_STORE_ENDPOINT, WXD_OBJECT_STORE_ACCESS_KEY, WXD_OBJECT_STORE_SECRET_KEY]
+        needs: ["Docker with Compose v2 and about 6 GB of free memory (not measured: the Flink task manager alone is set to 3 GB)", "an oc session to create the MinIO route", "internet access for the first Flink image build"]
+        creates: ["8 Kafka topics (raw_customers, raw_products, raw_orders, raw_order_items and four silver_*)", "volume confluent-kafka-data", "network confluent-network", "OpenShift route ibm-lh-minio-route", "certs/truststore.jks"]
+      - name: FLAG_PROFILE_WATSONXDATA
+        as: flag
+        flag: docker compose --profile watsonxdata up -d
+        meaning: The compose profile that holds the three one-shot containers confluent-schema-prep, confluent-flink-runner and confluent-prep. bin/demo streaming --silver activates it for you.
+        enabled: The one-shot containers run once, create the Iceberg schemas, submit the Flink silver SQL and register the silver tables in watsonx.data.
+        disabled: The profile containers never start; the normal start leaves them out on purpose.
+        requires: [PART_STREAMING]
+        creates: ["schema confluent_demo_silver", "tables confluent_silver_* in watsonx.data"]
+      - name: PART_STREAMING_SILVER
+        as: flag
+        flag: bin/demo streaming --silver
+        meaning: Run the Flink silver pipeline (Kafka raw topics to Iceberg silver tables).
+        enabled: Silver tables appear in confluent_demo_silver. Flink jobs must be submitted again after a change of the object store values.
+        disabled: Only raw topics exist.
+        requires: [PART_STREAMING, FLAG_PROFILE_WATSONXDATA, CONFLUENT_SILVER_SCHEMA]
+        creates: ["schema confluent_demo_silver"]
+      - name: PART_STREAMING_GOLD
+        as: flag
+        flag: bin/demo streaming --gold
+        meaning: Build the three Confluent gold marts from the silver tables with the engine chosen by CONFLUENT_GOLD_ENGINE or --engine.
+        enabled: Marts confluent_gold_daily_sales, confluent_gold_category_performance and confluent_gold_customer_360 appear in confluent_demo_gold. Check WXD_SPARK_DRY_RUN first.
+        disabled: No Confluent gold.
+        requires: [PART_STREAMING_SILVER, CONFLUENT_GOLD_SCHEMA]
+        needs: ["with the spark engine: a registered Spark engine and WXD_SPARK_DRY_RUN=false, otherwise the step only prints its payload"]
+        creates: ["schema confluent_demo_gold", "marts confluent_gold_*"]
+      - name: FLAG_ENGINE_DATASTAGE
+        as: flag
+        flag: bin/demo streaming --gold --engine datastage
+        meaning: Build the Confluent gold marts with an IBM DataStage flow instead of a Spark job. Same as CONFLUENT_GOLD_ENGINE=datastage; the flag wins.
+        enabled: The DataStage flow script runs instead of the Spark submit.
+        disabled: Spark builds the gold marts (default).
+        requires: [PART_STREAMING_GOLD, WXD_DATASTAGE_PROJECT_ID]
+        needs: ["IBM DataStage in the CPD project", "the script create_datastage_flow.py is a dry run by default (not verified end to end: start.sh passes no --apply)"]
+      - name: RUN_SPARK
+        as: flag
+        flag: bin/demo spark
+        meaning: The Spark path. Uploads the PySpark job and the four CSV files to MinIO, then submits the job to the watsonx.data Spark engine and builds the gold views.
+        enabled: Schemas spark_demo_bronze, spark_demo_silver and spark_demo_gold are filled by a Spark job. Needs WXD_SPARK_DRY_RUN=false, otherwise only the payload is printed.
+        disabled: No Spark layers.
+        requires: [WXD_SPARK_ENGINE_ID, WXD_SPARK_BEARER_TOKEN, WXD_OBJECT_STORE_ENDPOINT]
+        needs: ["oc and a port-forward to MinIO (started by the script when WXD_OBJECT_STORE_AUTO_PORT_FORWARD=true)", "a registered Spark engine in watsonx.data"]
+        creates: ["schemas spark_demo_bronze, spark_demo_silver, spark_demo_gold", "MinIO folders iceberg-bucket/spark_demo/app and iceberg-bucket/spark_demo/raw"]
+      - name: RUN_INGEST
+        as: flag
+        flag: bin/demo ingest --wait
+        meaning: "The cpdctl path. Native watsonx.data ingestion of the four CSV files into raw tables. Raw only: no silver, no gold."
+        enabled: Raw tables appear in WXD_INGEST_SCHEMA.
+        disabled: No cpdctl ingestion.
+        requires: [WXD_INGEST_SCHEMA]
+        needs: ["cpdctl on the PATH", "the CSV files already in MinIO: run bin/demo spark or scripts/03a_upload_spark_assets.py first (bin/demo ingest does not upload)"]
+        creates: ["schema spark_demo_cpdctl_raw", "cpdctl profile wxd-demo in ~/.cpdctl.config.json"]
+      - name: RUN_DATASTAGE
+        as: flag
+        flag: python scripts/datastage/create_medallion_flows_v2.py --create --run
+        meaning: The DataStage medallion path. Builds and runs DataStage flows that read dbt_demo_raw and write bronze, silver and gold. It is not wired into bin/demo.
+        enabled: Flows are created in the CPD project and run.
+        disabled: No DataStage medallion.
+        requires: [WXD_API_KEY]
+        needs: ["IBM DataStage in the CPD project", "dbt_demo_raw loaded first (bin/demo dbt seed)"]
+        creates: ["schemas datastage_demo_bronze_v2, datastage_demo_silver_v2, datastage_demo_gold_v2 (fixed in the script)", "DataStage flows"]
+      - name: RUN_GOVERNANCE
+        as: flag
+        flag: bin/demo governance
+        meaning: Provision the IBM Knowledge Catalog governance model from the CSV and JSON files in 08-governance (categories, classifications, business terms, data classes, reference data, rules).
+        enabled: Artifacts are created and published in IBM Knowledge Catalog. Try --dry-run first.
+        disabled: No governance artifacts.
+        requires: [WXD_CPD_HOST, WXD_API_KEY]
+        needs: ["IBM Knowledge Catalog (watsonx.data intelligence) on the cluster"]
+        creates: ["glossary categories, classifications, business terms, data classes, reference data and rules in IKC"]
+      - name: RUN_PG_REPORTING
+        as: flag
+        flag: bash scripts/10b_provision_pg_reporting.sh
+        meaning: Provision the reporting Postgres database on the cluster and register it in the CPD project. python scripts/10c_pg_reporting.py init|refresh then mirrors the dbt gold tables into it.
+        enabled: The PG_* values are written back into .env and the CPD project is created if it is missing.
+        disabled: No reporting database.
+        requires: [WXD_CPD_PROJECT, PG_REPORTING_SCHEMA]
+        needs: ["the Crunchy Postgres operator on the cluster", "oc"]
+        creates: ["Crunchy PostgresCluster ibmas-reporting", "Secret ibmas-reporting-creds", "database and schema ibmas_reporting", "the CPD project WXD_CPD_PROJECT when it does not exist"]
+
+  # ------------------------------------------------------------------ cluster and credentials
+  - title: Cluster and credentials
+    intro: >-
+      Almost everything here is written by `bin/demo setup` from the Presto connection JSON you export from watsonx.data and from secrets read with `oc`.
+      The one value you must type is the OpenShift password. Values shown as *your value* are cluster-specific or secret and are never published.
+    options:
+      - name: WXD_OC_PASSWORD
+        required: true
+        example: "<your kubeadmin password>"
+        meaning: The one value `bin/demo setup` cannot discover (the kubeadmin password is stored hashed on the cluster). It is used for `oc login`.
+        needs: ["oc on the PATH"]
+      - name: WXD_OC_USER
+        default: kubeadmin
+        example: kubeadmin
+        meaning: OpenShift user for `oc login` and for the MinIO route script.
+      - name: WXD_OC_TOKEN
+        example: "<oc-token>"
+        meaning: Use an OpenShift token (oc whoami -t) instead of user and password. Optional.
+      - name: WXD_OPENSHIFT_CONTEXT
+        example: admin
+        meaning: Pin the kubeconfig context for every oc call, so a stray default context cannot point the scripts at the wrong cluster. Unset means the current context.
+      - name: WXD_OPENSHIFT_API
+        example: "https://api.cluster.example.com:6443"
+        meaning: The OpenShift API URL. Written by setup from oc whoami --show-server. The MinIO route script stops without it.
+      - name: WXD_OPENSHIFT_CONSOLE
+        example: "https://console-openshift-console.apps.cluster.example.com/"
+        meaning: The OpenShift web console URL. Written by setup. Reference only.
+      - name: WXD_OPENSHIFT_NAMESPACE
+        default: cpd-instance
+        example: cpd-instance
+        meaning: The namespace of watsonx.data and the demo objects. Derived from WXD_CPD_HOST by setup.
+      - name: WXD_CPD_HOST
+        example: "cpd-cpd-instance.apps.cluster.example.com"
+        meaning: The IBM Software Hub (CPD) route, without https. Written by setup from the connection JSON.
+      - name: WXD_CPD_AUTH_URL
+        example: "https://cpd-cpd-instance.apps.cluster.example.com/icp4d-api/v1/authorize"
+        meaning: The CPD authorize endpoint used to get a bearer token. Derived from WXD_CPD_HOST.
+      - name: WXD_CPD_USERNAME
+        example: "<cpd-admin-user>"
+        meaning: The CPD user for token and API key calls. The demo supports the on-premises Software edition only, not SaaS.
+      - name: WXD_CPD_PASSWORD
+        example: "<cpd-admin-password>"
+        meaning: The CPD user password. Setup reads it from the OpenShift secret and uses it to fetch the API key and token. Without it (and without oc) you must paste the API key yourself.
+        needs: ["oc, to read it automatically"]
+      - name: WXD_USER
+        example: "ibmlhapikey_<cpd-admin-user>"
+        meaning: The Presto principal. With API key login it is ibmlhapikey_ followed by the CPD user name.
+      - name: WXD_API_KEY
+        example: "<software-hub-api-key>"
+        meaning: >-
+          The Software Hub API key. It is the Presto password for dbt, Metabase, Airflow and all scripts. Every `bin/demo setup` rotates it. Rotating it
+          invalidates the old key for every holder, so a second demo on the same CPD user breaks (see the last section of this page).
+        needs: ["CPD user password or an API key you create in the Software Hub console"]
+      - name: WXD_ZEN_API_KEY
+        example: "<software-hub-zen-api-key>"
+        meaning: Optional ZenApiKey fallback for authentication. Rarely needed; `python scripts/00b_get_token.py --export` is the normal way.
+      - name: WXD_CPD_API_KEY
+        external: true
+        example: "<alternate-api-key>"
+        meaning: Optional alternate credential read by the Spark submit and the governance script.
+      - name: WXD_CPD_BEARER_TOKEN
+        external: true
+        example: "<bearer-token>"
+        meaning: Optional bearer token read by the governance script instead of the API key.
+      - name: WXD_OPENSHIFT_TOKEN
+        external: true
+        example: "<oc-token>"
+        meaning: Token login for scripts/10b_provision_pg_reporting.sh.
+      - name: WXD_OPERATORS_NAMESPACE
+        external: true
+        default: cpd-operators
+        example: cpd-operators
+        meaning: The operators namespace, read by scripts/cpd_maintenance.sh.
+      - name: WXD_DISCOVERY_TIMEOUT
+        external: true
+        default: 20
+        example: "40"
+        meaning: Seconds that `bin/demo setup` waits for each discovery call.
+      - name: WXD_DISCOVERY_RETRIES
+        external: true
+        default: 3
+        example: "5"
+        meaning: How often setup repeats a discovery call.
+      - name: WXD_SKIP_PREFLIGHT
+        external: true
+        example: "1"
+        meaning: Set to 1 to silence the preflight warnings of bin/demo (missing .env, placeholder values, missing certificate). Without it a warning waits 5 seconds and never fails.
+      - name: WXD_SKIP_DOCKER_CHECK
+        external: true
+        example: "1"
+        meaning: Set to 1 to silence the Docker warning of the setup script.
+      - name: CLUSTER_BASTION_HOST
+        example: "203.0.113.10"
+        meaning: Commented example in .env.example, documentation only. No code reads it. The scripts that need a bastion address read WXD_BASTION_IP.
+      - name: CLUSTER_APP_DOMAIN
+        example: "apps.cluster.example.com"
+        meaning: Commented example in .env.example, documentation only. No code reads it.
+      - name: WXD_BASTION_IP
+        external: true
+        example: "203.0.113.10"
+        meaning: Address of the SSH jump host. Read by scripts/check_hosts.py and by the MinIO route script, which can add a line to /etc/hosts (it uses sudo only when the route host does not resolve).
+      - name: WXD_CLUSTER_BASE_DOMAIN
+        external: true
+        example: "cluster.example.com"
+        meaning: Base domain of the cluster, read by scripts/check_hosts.py.
+      - name: WXD_CLUSTER_APPS_DOMAIN
+        external: true
+        example: "apps.cluster.example.com"
+        meaning: Apps domain of the cluster, read by scripts/check_hosts.py.
+
+  # ------------------------------------------------------------------ presto / dbt
+  - title: Presto connection and dbt
+    intro: These values are what dbt, Metabase, Airflow and the scripts use to reach the Presto engine. `bin/demo setup` fills them from the connection JSON.
+    options:
+      - name: WXD_HOST
+        example: "ibm-lh-lakehouse-presto-01-presto-svc.apps.cluster.example.com"
+        meaning: The Presto engine host. Written by setup from engine_host in the connection JSON.
+      - name: WXD_PORT
+        default: 443
+        example: "443"
+        meaning: The Presto engine port. Written by setup from engine_port.
+      - name: WXD_INSTANCE_ID
+        example: "<instance-id>"
+        meaning: The watsonx.data instance id, sent as the LhInstanceId header on every Presto call.
+      - name: WXD_PRESTO_ENGINE_ID
+        example: presto-01
+        meaning: The Presto engine id. Part of the change fingerprint of `bin/demo setup`.
+      - name: WXD_SSL_VERIFY
+        default: certs/watsonxdata-ca.pem
+        example: "false"
+        meaning: Path to the CA certificate (written by setup), or true or false. Metabase and OpenMetadata build their Java truststore from this file.
+      - name: WXD_GOLD_MATERIALIZED
+        default: view
+        example: table
+        meaning: >-
+          Looks like the switch for gold tables, but has no effect on the three gold models: each one pins its own materialization in its
+          config block (gold_daily_sales is a table, gold_category_performance and gold_customer_360 are views). The variable only sets the
+          project default for a gold model that has no config of its own.
+      - name: DBT_THREADS
+        external: true
+        default: 4
+        example: "8"
+        meaning: Number of dbt threads, read by 01-dbt/profiles/profiles.yml.
+      - name: WXD_CATALOG
+        default: iceberg_data
+        example: iceberg_data
+        meaning: The Iceberg catalog every path writes to.
+
+  # ------------------------------------------------------------------ schemas
+  - title: Schemas (dbt and ingestion)
+    intro: Each path writes to its own schemas in the same catalog, so the results can be compared. Overrides are commented in .env.example.
+    options:
+      - name: WXD_SCHEMA
+        default: dbt_demo
+        example: dbt_demo_alt
+        meaning: The base name of the dbt schemas. dbt adds a layer suffix.
+        creates: ["schemas dbt_demo_raw, dbt_demo_bronze, dbt_demo_silver, dbt_demo_gold (by scripts/01_bootstrap_watsonxdata.py)"]
+      - name: WXD_RAW_SCHEMA
+        external: true
+        default: dbt_demo_raw
+        example: my_raw
+        meaning: Override the raw schema (where dbt seed writes). Default is the base name plus _raw.
+      - name: WXD_BRONZE_SCHEMA
+        default: dbt_demo_bronze
+        example: my_bronze
+        meaning: Override the bronze schema. Commented out by default.
+      - name: WXD_SILVER_SCHEMA
+        default: dbt_demo_silver
+        example: my_silver
+        meaning: Override the silver schema. Commented out by default.
+      - name: WXD_GOLD_SCHEMA
+        default: dbt_demo_gold
+        example: my_gold
+        meaning: Override the gold schema. Also read by the Postgres mirror, the reconcile script and the governance import scope.
+      - name: WXD_INGEST_SCHEMA
+        default: spark_demo_cpdctl_raw
+        example: my_cpdctl_raw
+        meaning: The raw landing schema of the cpdctl path.
+        creates: ["schema spark_demo_cpdctl_raw (through Presto)"]
+      - name: WXD_SCHEMA_LOCATION_BASE
+        example: "s3a://iceberg-bucket/dbt_demo"
+        meaning: >-
+          Pin the dbt and cpdctl schemas to an explicit storage location. Leave it unset to use the catalog default (bucket root), which is where the Spark engine
+          writes anyway. It only takes effect when a schema is first created; use `python scripts/01_bootstrap_watsonxdata.py --recreate` (drops the schemas) to move existing ones.
+
+  # ------------------------------------------------------------------ spark
+  - title: Spark (path B)
+    intro: >-
+      The Spark path writes its own schemas and runs as a job on the watsonx.data Spark engine. The shipped default is a dry run, so a first
+      `bin/demo spark` submits nothing.
+    options:
+      - name: WXD_SPARK_DRY_RUN
+        default: true
+        first: true
+        meaning: >-
+          Trap: this ships as true. With it, `bin/demo spark` and `bin/demo streaming --gold` (spark engine) print the payload and exit; nothing is submitted
+          and no schema is filled. Set it to false before you expect results.
+        enabled: Nothing is submitted. You see the JSON payload only. This also holds for the Spark gold step of the Confluent path.
+        disabled: The job is really submitted to the Spark engine and polled until it finishes.
+      - name: WXD_SPARK_CATALOG
+        default: iceberg_data
+        example: iceberg_data
+        meaning: Catalog for the Spark layers.
+      - name: WXD_SPARK_SCHEMA
+        default: spark_demo
+        example: spark_demo_alt
+        meaning: Base name of the Spark schemas; layers add _bronze, _silver and _gold.
+        creates: ["schemas spark_demo_bronze, spark_demo_silver, spark_demo_gold"]
+      - name: WXD_SPARK_BRONZE_SCHEMA
+        default: spark_demo_bronze
+        example: my_spark_bronze
+        meaning: Override the Spark bronze schema. Commented out by default.
+      - name: WXD_SPARK_SILVER_SCHEMA
+        default: spark_demo_silver
+        example: my_spark_silver
+        meaning: Override the Spark silver schema. Commented out by default.
+      - name: WXD_SPARK_GOLD_SCHEMA
+        default: spark_demo_gold
+        example: my_spark_gold
+        meaning: Override the Spark gold schema. Commented out by default.
+      - name: WXD_SPARK_ENGINE_ID
+        example: spark-01
+        meaning: The Spark engine id. Written by setup from oc wxdengine. The code falls back to a fixed id when it is empty, which is probably not your engine.
+      - name: WXD_SPARK_ENGINE_ENDPOINT
+        example: "https://cpd-cpd-instance.apps.cluster.example.com/lakehouse/api/v3/spark_engines/spark-01"
+        meaning: Reference only. No script reads it.
+      - name: WXD_SPARK_APPLICATIONS_ENDPOINT
+        example: "https://cpd-cpd-instance.apps.cluster.example.com/lakehouse/api/v3/spark_engines/spark-01/applications"
+        meaning: The Spark REST endpoint the submit script calls. Derived by setup.
+      - name: WXD_SPARK_BEARER_TOKEN
+        example: "<bearer-token>"
+        meaning: Short-lived (about 12 hours) CPD bearer token for the Spark REST API. Rewritten by every `bin/demo setup` and by `python scripts/00b_get_token.py --export`. HTTP 401 means it expired.
+        needs: ["WXD_API_KEY and WXD_CPD_USERNAME to fetch a new one"]
+      - name: WXD_SPARK_ASSET_BUCKET
+        default: iceberg-bucket
+        example: iceberg-bucket
+        meaning: Bucket that receives the job file and the CSV files.
+      - name: WXD_SPARK_ASSET_PREFIX
+        default: spark_demo
+        example: spark_demo_alt
+        meaning: Folder in the bucket. The job goes to app/, the CSV files to raw/.
+        creates: ["MinIO folders spark_demo/app and spark_demo/raw"]
+      - name: WXD_SPARK_APPLICATION
+        default: "s3a://iceberg-bucket/spark_demo/app/load_medallion_demo.py"
+        example: "s3a://iceberg-bucket/spark_demo_alt/app/load_medallion_demo.py"
+        meaning: The s3a path of the job file. Derived from bucket and prefix.
+      - name: WXD_SPARK_INPUT_BASE
+        default: "s3a://iceberg-bucket/spark_demo/raw"
+        example: "s3a://iceberg-bucket/spark_demo_alt/raw"
+        meaning: The s3a path of the CSV files the job reads.
+      - name: WXD_SPARK_CREATE_VIEWS
+        external: true
+        default: true
+        meaning: Build the gold views after the Spark job finishes.
+        enabled: The views are created.
+        disabled: Only the job runs.
+      - name: WXD_SPARK_DRIVER_CORES
+        external: true
+        default: 1
+        example: "2"
+        meaning: Driver cores of the submitted job (also read by the Confluent gold submit and the Airflow DAG).
+      - name: WXD_SPARK_DRIVER_MEMORY
+        external: true
+        default: 2G
+        example: 4G
+        meaning: Driver memory.
+      - name: WXD_SPARK_EXECUTOR_CORES
+        external: true
+        default: 1
+        example: "2"
+        meaning: Executor cores.
+      - name: WXD_SPARK_EXECUTOR_MEMORY
+        external: true
+        default: 2G
+        example: 4G
+        meaning: Executor memory.
+      - name: WXD_SPARK_INGEST_BATCH_ID
+        external: true
+        default: spark_demo_batch
+        example: spark_demo_batch_2
+        meaning: Batch id the Spark job uses.
+      - name: WXD_SPARK_POLL_INTERVAL
+        external: true
+        default: 15
+        example: "30"
+        meaning: Seconds between status checks of the Confluent gold submit.
+      - name: WXD_SPARK_POLL_TIMEOUT
+        external: true
+        default: 1800
+        example: "3600"
+        meaning: Seconds after which the Confluent gold submit stops waiting.
+      - name: WXD_SPARK_WAIT_TIMEOUT_SEC
+        external: true
+        default: 900
+        example: "1800"
+        meaning: Seconds the Airflow Spark DAG waits for the job.
+      - name: WXD_SPARK_APPLICATION_ID
+        external: true
+        example: "<application-id>"
+        meaning: Application id for scripts/03c_spark_application_status.py when you do not pass it on the command line.
+
+  # ------------------------------------------------------------------ minio
+  - title: MinIO and ingestion
+    intro: >-
+      MinIO inside CPD holds the CSV files, the Spark job and the Iceberg data. It has no external route by default, so a workstation reaches it
+      through an `oc port-forward` or the route created for the Confluent path.
+    options:
+      - name: WXD_OBJECT_STORE_ENDPOINT
+        default: "http://127.0.0.1:19000"
+        example: "https://ibm-lh-minio-route-cpd-instance.apps.cluster.example.com"
+        meaning: >-
+          Trap: this one value serves two jobs. The Spark upload (03a) and MinIO cleanup use the local port-forward http://127.0.0.1:19000. The Confluent path needs
+          the HTTPS MinIO route, and `bin/demo streaming` rewrites this line in .env when it creates the route. After that the upload script points at the route.
+          The comment at the bottom of .env.example still says a plain http route and insecureEdgeTerminationPolicy=Allow: that is out of date, the script creates an HTTPS-only route.
+          Inside the Airflow containers compose overrides it to host.example.com:19000.
+        needs: ["oc port-forward svc/ibm-lh-lakehouse-minio-svc 19000:9000 for the Spark path", "the MinIO route for the Confluent path"]
+      - name: WXD_OBJECT_STORE_INTERNAL_ENDPOINT
+        default: "http://ibm-lh-lakehouse-minio-svc.cpd-instance.svc.cluster.local:9000"
+        example: "http://ibm-lh-lakehouse-minio-svc.cpd-instance.svc.cluster.local:9000"
+        meaning: The in-cluster MinIO address. Only reachable from inside the cluster. The Confluent gold submit prefers it.
+      - name: WXD_OBJECT_STORE_ACCESS_KEY
+        example: "<minio-access-key>"
+        meaning: MinIO access key. Read from the OpenShift secret by the upload script, or set it yourself. The Confluent compose files need it and have no default.
+        needs: ["oc, to read it automatically"]
+      - name: WXD_OBJECT_STORE_SECRET_KEY
+        example: "<minio-secret-key>"
+        meaning: MinIO secret key. Same source as the access key. Treat it as a secret.
+      - name: WXD_OBJECT_STORE_REGION
+        default: us-east-1
+        example: us-east-1
+        meaning: S3 region name for the MinIO client.
+      - name: WXD_OBJECT_STORE_SSL_VERIFY
+        default: false
+        meaning: Verify the TLS certificate of the object store.
+        enabled: The client checks the certificate (needs a trusted CA).
+        disabled: The check is skipped, which is what the self-signed port-forward and route need in a lab.
+      - name: WXD_OBJECT_STORE_AUTO_PORT_FORWARD
+        default: true
+        meaning: Let the upload script open the `oc port-forward` to MinIO itself.
+        enabled: The script starts and stops the port-forward. Compose forces it to false inside Airflow containers.
+        disabled: You start the port-forward yourself.
+        needs: ["oc, logged in"]
+      - name: WXD_OBJECT_STORE_SERVICE
+        default: ibm-lh-lakehouse-minio-svc
+        example: ibm-lh-lakehouse-minio-svc
+        meaning: The MinIO Kubernetes service name used for the port-forward.
+      - name: WXD_OBJECT_STORE_SERVICE_PORT
+        default: 9000
+        example: "9000"
+        meaning: The MinIO service port.
+      - name: WXD_OBJECT_STORE_SECRET_NAME
+        default: ibm-lh-minio-secret
+        example: ibm-lh-minio-secret
+        meaning: Name of the OpenShift secret that holds the MinIO keys.
+      - name: WXD_OBJECT_STORE_ACCESS_KEY_NAME
+        default: LH_S3_ACCESS_KEY
+        example: LH_S3_ACCESS_KEY
+        meaning: Key name of the access key inside that secret.
+      - name: WXD_OBJECT_STORE_SECRET_KEY_NAME
+        default: LH_S3_SECRET_KEY
+        example: LH_S3_SECRET_KEY
+        meaning: Key name of the secret key inside that secret.
+      - name: WXD_ROUTER_CA_FILE
+        external: true
+        example: certs/router-ca.pem
+        meaning: PEM file of the OpenShift ingress CA. The truststore build uses it when `oc` is not available.
+      - name: WXD_CPDCTL_PROFILE
+        external: true
+        default: wxd-demo
+        example: wxd-demo-dbt
+        meaning: Name of the cpdctl profile in ~/.cpdctl.config.json. That file is shared by every checkout on the machine, so two demos must use different names.
+      - name: WXD_CPDCTL_USER
+        external: true
+        default: wxd-demo_user
+        example: wxd-demo-dbt_user
+        meaning: cpdctl user entry; the default is the profile name plus _user.
+      - name: WXD_INGEST_BATCH_ID
+        external: true
+        example: "<batch-id>"
+        meaning: Batch id for `bin/demo ingest --status` when you do not pass --batch.
+      - name: WXD_INGEST_STORAGE_NAME
+        external: true
+        example: "<storage-name>"
+        meaning: Name of the watsonx.data storage the cpdctl ingestion reads from.
+
+  # ------------------------------------------------------------------ postgres
+  - title: PostgreSQL reporting
+    intro: >-
+      An optional Postgres database that mirrors the dbt gold tables for reporting. `scripts/10b_provision_pg_reporting.sh` creates it and writes these lines back
+      into `.env`. From a workstation open `oc port-forward` and set PG_HOST=localhost and PG_PORT=15432. Keep PG_SSL_MODE=require even over the tunnel.
+    options:
+      - name: PG_HOST
+        default: ibmas-reporting-primary.cpd-instance.svc.cluster.local
+        example: localhost
+        meaning: Read-write service of the Crunchy cluster (named <cluster>-primary). Written by 10b. The query script falls back to a different host when it is empty, so set it.
+      - name: PG_PORT
+        default: 5432
+        example: "15432"
+        meaning: Postgres port. Use the local port of your port-forward from a workstation.
+      - name: PG_DATABASE
+        default: ibmas_reporting
+        example: ibmas_reporting
+        meaning: The reporting database. The query script falls back to the name postgres when it is empty.
+      - name: PG_USER
+        default: ibmas_reporting_user
+        example: ibmas_reporting_user
+        meaning: The reporting user. The query script falls back to a different user when it is empty.
+      - name: PG_PASSWORD
+        example: "<provisioned-password>"
+        meaning: Generated by 10b and also stored in the OpenShift secret ibmas-reporting-creds.
+      - name: PG_SSL_MODE
+        default: require
+        example: require
+        meaning: Must stay require. The Crunchy operator only allows hostssl connections, so disable fails with "no pg_hba.conf entry".
+      - name: PG_GOLD_SCHEMA
+        default: dbt_demo_gold
+        example: dbt_demo_gold
+        meaning: Source gold schema that is mirrored. Should match WXD_GOLD_SCHEMA.
+      - name: PG_REPORTING_SCHEMA
+        default: ibmas_reporting
+        example: ibmas_reporting
+        meaning: Target schema inside the database.
+        creates: ["schema ibmas_reporting with gold_reporting_* tables (by 10c init)"]
+
+  # ------------------------------------------------------------------ confluent
+  - title: Confluent, Kafka and Flink
+    intro: >-
+      The streaming path reads the same four retail CSV files as Kafka topics, builds silver with Flink and writes Iceberg tables. All services reuse the WXD_* values above.
+      Only the schema names and the gold engine are new.
+    options:
+      - name: CONFLUENT_SILVER_SCHEMA
+        default: confluent_demo_silver
+        example: confluent_demo_silver_alt
+        meaning: Iceberg schema for the Flink silver tables. Also the warehouse path of the Iceberg REST container. A change needs the containers recreated and the Flink jobs resubmitted.
+        creates: ["schema confluent_demo_silver", "tables confluent_silver_*"]
+      - name: CONFLUENT_GOLD_SCHEMA
+        default: confluent_demo_gold
+        example: confluent_demo_gold_alt
+        meaning: Iceberg schema for the Confluent gold marts.
+        creates: ["schema confluent_demo_gold", "marts confluent_gold_daily_sales, confluent_gold_category_performance, confluent_gold_customer_360"]
+      - name: CONFLUENT_GOLD_ENGINE
+        default: spark
+        example: datastage
+        meaning: >-
+          Which engine builds the Confluent gold marts: spark (a watsonx.data Spark job) or datastage (a DataStage flow). Both read the same silver tables and write the same gold schema.
+          The flag `--engine` of `bin/demo streaming --gold` overrides it.
+        needs: ["spark: WXD_SPARK_DRY_RUN=false", "datastage: WXD_DATASTAGE_PROJECT_ID"]
+      - name: SCHEMA_REGISTRY_URL
+        default: "http://localhost:28081"
+        example: "http://confluent-schema-registry:8081"
+        meaning: Schema Registry address. Scripts on your host use the published port 28081. A service inside the compose network must use http://confluent-schema-registry:8081.
+      - name: ICEBERG_REST_URL
+        default: "http://confluent-iceberg-rest:8181"
+        example: "http://localhost:28181"
+        meaning: Iceberg REST catalog used to find the table metadata before registration. Commented out by default; change it only when you run prep_iceberg_schemas.py outside Docker.
+      - name: KAFKA_BOOTSTRAP_SERVERS
+        external: true
+        default: "localhost:29092"
+        example: "localhost:29092"
+        meaning: Kafka address for the host-side producer and tools.
+      - name: CONFLUENT_KAFKA_BOOTSTRAP
+        external: true
+        default: "localhost:29092"
+        example: "localhost:29092"
+        meaning: Kafka address used by start.sh for its own checks.
+      - name: CONFLUENT_GOLD_S3_BRIDGE
+        external: true
+        default: 0
+        example: "1"
+        meaning: Legacy fallback for the s3 to s3a rewrite in the gold submit. Leave it at 0.
+
+  # ------------------------------------------------------------------ datastage
+  - title: DataStage
+    intro: DataStage is either the alternative gold engine of the Confluent path or a separate medallion path built from scripts/datastage.
+    options:
+      - name: WXD_DATASTAGE_PROJECT_ID
+        example: "<project-guid>"
+        meaning: The GUID of the CPD project that holds the DataStage flows. The Confluent datastage engine stops without it. The v2 medallion script can look the project up by name instead.
+        needs: ["IBM DataStage in the project"]
+      - name: WXD_DATASTAGE_PROJECT_NAME
+        default: ibmas-dlh-medallion-project
+        example: my-datastage-project
+        meaning: The readable name of that project (a label only). `.env.example` ships it equal to WXD_CPD_PROJECT. Some older scripts (the Confluent DataStage script and `00a_prepare_watsonx_env.py`) still fall back to `ibmas-ingest-demo` when the value is empty, so keep it set.
+      - name: WXD_DATASTAGE_CONNECTION_NAME
+        external: true
+        default: watsonx.data Presto connection
+        example: my-presto-connection
+        meaning: Name of the Presto connection the flows use.
+      - name: WXD_DATASTAGE_CONNECTION_REF
+        external: true
+        example: "<connection-guid>"
+        meaning: GUID of that connection. A placeholder is used when it is empty.
+      - name: WXD_DATASTAGE_CONNECTION_ID
+        external: true
+        example: "<connection-guid>"
+        meaning: Connection id override for the v2 flows.
+
+  # ------------------------------------------------------------------ airflow
+  - title: Airflow
+    intro: >-
+      Airflow reads the same `.env`. Host-side dbt and the DAGs use different object-store settings on purpose (see MinIO and ingestion).
+      The login is fixed in the compose file and is a lab default, not a setting.
+    options:
+      - name: WXD_DBT_DAG_MAX_ACTIVE_TASKS
+        external: true
+        default: 3
+        example: "2"
+        meaning: How many dbt tasks of the DAG run at once.
+      - name: WXD_PRESTO_REQUEST_TIMEOUT_SEC
+        external: true
+        default: 60
+        example: "120"
+        meaning: Timeout in seconds of Presto calls made by the DAG helpers.
+      - name: WXD_PROJECT_DIR
+        external: true
+        default: /opt/airflow/project
+        example: /opt/airflow/project
+        meaning: Where the repository is mounted inside the Airflow containers. Set by compose.
+
+  # ------------------------------------------------------------------ metabase
+  - title: Metabase
+    intro: Metabase reuses the WXD_* Presto values. The first-run provisioner creates the admin login and the data source.
+    options:
+      - name: MB_SETUP_EMAIL
+        default: admin@admin.com
+        example: admin@admin.com
+        meaning: The Metabase admin login created on the first run. This is the lab default.
+      - name: MB_SETUP_PASSWORD
+        default: admin12345
+        example: admin12345
+        meaning: The Metabase admin password. Metabase rejects trivially common passwords, so admin/admin (used by Airflow) is not accepted. Lab default; change it for anything shared.
+      - name: MB_SITE_NAME
+        default: watsonx.data medallion demo
+        example: my demo
+        meaning: Site name shown in Metabase.
+      - name: MB_DB_NAME
+        default: '"watsonx.data (Presto)"'
+        example: Presto
+        meaning: Name of the Presto data source inside Metabase.
+      - name: WXD_METABASE_SCHEMA
+        example: dbt_demo_gold
+        meaning: Pin Metabase to one schema. Unset shows every schema in the catalog.
+      - name: MB_DB_ADD_ATTEMPTS
+        external: true
+        default: 20
+        example: "40"
+        meaning: How often the provisioner tries to add the data source.
+      - name: MB_DB_ADD_DEADLINE
+        external: true
+        default: 300
+        example: "600"
+        meaning: Seconds after which the provisioner gives up.
+      - name: MB_DB_ADD_INTERVAL
+        external: true
+        default: 15
+        example: "30"
+        meaning: Seconds between attempts.
+
+  # ------------------------------------------------------------------ lineage
+  - title: Marquez and OpenLineage
+    intro: >-
+      There are two separate Marquez servers. The local one (Docker, port 5010) receives the dbt lineage from your laptop. The one inside the cluster (Helm) receives the Spark lineage.
+      Never put one URL in the other setting.
+    options:
+      - name: OPENLINEAGE_URL
+        default: "http://localhost:5010"
+        example: "http://localhost:5010"
+        meaning: The local Marquez API that the dbt wrapper posts to after seed, run, test, build and snapshot. Comment the line out to turn lineage off. If Marquez is not reachable you get a warning and the dbt exit code is kept.
+        needs: ["a running local Marquez (bin/demo docker start lineage)"]
+      - name: OPENLINEAGE_NAMESPACE
+        default: dbt_demo
+        example: dbt_demo_alt
+        meaning: The Marquez namespace shown for the dbt jobs.
+      - name: OPENLINEAGE_SPARK_URL
+        default: "http://marquez.cpd-instance.svc.cluster.local:5000"
+        example: "http://marquez.cpd-instance.svc.cluster.local:5000"
+        meaning: The in-cluster Marquez that the Spark executors post to. It is injected into every Spark job. It is not reachable from your laptop and is not the local container.
+        needs: ["Marquez installed in the cluster with the Helm script in 06-openlineage-marquez"]
+      - name: OPENLINEAGE_SPARK_NAMESPACE
+        default: watsonxdata-spark
+        example: watsonxdata-spark
+        meaning: The Marquez namespace for the Spark jobs.
+      - name: OPENLINEAGE_SPARK_ENABLED
+        default: true
+        meaning: Commented out by default. Controls whether the Spark OpenLineage settings are injected into submitted jobs.
+        enabled: The OpenLineage listener and URL are added to every Spark submit.
+        disabled: Spark jobs run without lineage.
+      - name: OPENLINEAGE_SPARK_JAR_VERSION
+        default: 1.32.0
+        example: 1.32.0
+        meaning: Version of the openlineage-spark_2.12 Maven package. Commented out by default.
+
+  # ------------------------------------------------------------------ openmetadata
+  - title: OpenMetadata and Databand
+    intro: OpenMetadata reads dbt artifacts. Databand is an optional run tracker for dbt (not for Airflow).
+    options:
+      - name: WXD_DBT_ARTIFACT_DIR
+        default: 07-openmetadata/openmetadata/dbt-artifacts
+        example: 07-openmetadata/openmetadata/dbt-artifacts
+        meaning: Local folder where the dbt artifacts (manifest, catalog, run results) are staged.
+      - name: WXD_DBT_ARTIFACT_BUCKET
+        default: iceberg-bucket
+        example: iceberg-bucket
+        meaning: Bucket that receives the artifacts for OpenMetadata.
+      - name: WXD_DBT_ARTIFACT_PREFIX
+        default: openmetadata/dbt-artifacts/dbt_demo
+        example: openmetadata/dbt-artifacts/dbt_demo_alt
+        meaning: Folder in that bucket.
+      - name: OM_FERNET_KEY
+        external: true
+        example: "<generated-key>"
+        meaning: Encryption key of OpenMetadata. `bin/demo` generates it into .env on the first catalog start. It refuses to start if the database folder is not empty and the key is missing, so keep it.
+      - name: WXD_OM_SKIP_LIVE
+        external: true
+        default: 0
+        example: "1"
+        meaning: Set to 1 to skip the live Presto ingestion and seed OpenMetadata from the staged dbt artifacts only.
+      - name: WXD_OM_SERVICE
+        external: true
+        default: watsonxdata-presto
+        example: watsonxdata-presto
+        meaning: Name of the database service in OpenMetadata.
+      - name: DBND__CORE__DATABAND_URL
+        example: "https://<your-tenant>.databand.ai"
+        meaning: Databand tenant URL. Unset means the dbt wrapper does nothing for Databand. Commented out by default.
+      - name: DBND__CORE__DATABAND_ACCESS_TOKEN
+        example: "<databand-access-token>"
+        meaning: Databand access token. Needed together with the URL.
+        needs: ["an IBM Databand tenant"]
+
+  # ------------------------------------------------------------------ governance
+  - title: Governance and reporting
+    intro: Settings of the IBM Knowledge Catalog and CPD project parts.
+    options:
+      - name: WXD_CPD_PROJECT
+        default: ibmas-dlh-medallion-project
+        example: ibmas-dlh-medallion-project-alt
+        meaning: Name of the CPD project that owns the demo connections and assets. It is looked up by name. `bin/demo ikc setup` and scripts/10b_provision_pg_reporting.sh create it when it is missing (10b accepts --no-create-project to stop that). Objects that still carry the older name `ibmas-ingest-demo` are renamed in place by `bin/demo ikc setup`. Two demos on the same CPD must not share it.
+        creates: ["the CPD project, when it does not exist (by `bin/demo ikc setup` or 10b)"]
+      - name: WXD_CPD_CATALOG
+        default: ibmas-dlh-medallion-catalog
+        example: my-demo-catalog
+        meaning: Name of the catalog for the demo. It is listed in `.env.example`; the committed scripts do not read it yet (not verified).
+      - name: WXD_CPD_CONNECTION
+        default: ibmas-watsonx-data-presto-con
+        example: my-presto-connection
+        meaning: Name of the Presto connection that `bin/demo ikc setup` creates in the project and in the Platform assets catalog. The DataStage v2 flows script also reads it. An existing connection is adopted by name, not recreated.
+        creates: ["the Presto connection, when it does not exist"]
+        requires: [WXD_CPD_PROJECT]
+      - name: WXD_CPD_DSD
+        default: ibmas-watsonx-data-presto-dsd
+        example: my-presto-dsd
+        meaning: Name of the data source definition (DSD) for the Presto connection, in the Platform assets catalog. A DSD tells IBM Knowledge Catalog which data source the connection belongs to.
+        creates: ["the data source definition, when it does not exist"]
+        requires: [WXD_CPD_CONNECTION]
+      - name: WXD_CPD_MDI
+        default: ibmas-dlh-medallion-mdi
+        example: my-medallion-mdi
+        meaning: Name of the metadata import (MDI) of the gold schema. The schemas come from WXD_CPD_MDI_SCHEMAS, else WXD_GOLD_SCHEMA.
+        creates: ["the metadata import job, when it does not exist"]
+        requires: [WXD_CPD_DSD]
+      - name: WXD_CPD_MDE
+        default: ibmas-dlh-medallion-mde
+        example: my-medallion-mde
+        meaning: Name of the metadata enrichment (MDE) that profiles the imported tables and checks quality and relationships.
+        creates: ["the metadata enrichment job, when it does not exist"]
+        requires: [WXD_CPD_MDI]
+      - name: WXD_CPD_MDI_SCHEMAS
+        external: true
+        example: "dbt_demo_gold,dbt_demo_silver"
+        meaning: Optional comma-separated schemas for the metadata import. Without it the dbt gold schema (WXD_GOLD_SCHEMA) is used.
+      - name: WXD_CPD_PG_CONNECTION
+        default: ibmas-reporting-postgres-con
+        example: my-reporting-postgres-con
+        meaning: Name of the reporting Postgres connection that scripts/10b_provision_pg_reporting.sh registers in the CPD project (it can also register it in the Platform assets catalog with --platform-connection). Listed in `.env.example`; the script uses this default name itself.
+        requires: [RUN_PG_REPORTING]
+      - name: WXD_CPD_PG_DSD
+        default: ibmas-reporting-postgres-dsd
+        example: my-reporting-postgres-dsd
+        meaning: Name of the data source definition for the reporting Postgres. 10b creates it only when you pass --dsd.
+        requires: [WXD_CPD_PG_CONNECTION]
+
+presets:
+  - id: dbt
+    title: dbt path only (default)
+    description: >-
+      The core. dbt loads the four CSV files as seeds and builds bronze, silver and gold in watsonx.data. No Docker is needed. This is the quick start.
+    set: {}
+    command: bin/demo setup && bin/demo dbt seed && bin/demo dbt build
+  - id: spark
+    title: + Spark
+    description: dbt plus the Spark path. The dry run must be switched off, otherwise nothing is submitted.
+    set: {RUN_SPARK: true, WXD_SPARK_DRY_RUN: false}
+    command: bin/demo setup && bin/demo spark
+  - id: confluent
+    title: + Confluent / Flink
+    description: dbt plus Kafka and Flink for silver and a Spark job for the Confluent gold marts.
+    set:
+      PART_STREAMING: true
+      FLAG_PROFILE_WATSONXDATA: true
+      PART_STREAMING_SILVER: true
+      PART_STREAMING_GOLD: true
+      WXD_SPARK_DRY_RUN: false
+    command: bin/demo setup && bin/demo streaming && bin/demo streaming --silver && bin/demo streaming --gold --engine spark
+  - id: datastage
+    title: + DataStage
+    description: The DataStage medallion flows (separate from bin/demo). They read dbt_demo_raw, so run the seed first.
+    set: {RUN_DATASTAGE: true}
+    command: bin/demo setup && bin/demo dbt seed && python scripts/datastage/create_medallion_flows_v2.py --create --run
+  - id: airflow
+    title: + Airflow orchestration
+    description: dbt plus the Airflow DAGs that run dbt and Spark every hour.
+    set: {PART_AIRFLOW: true}
+    command: bin/demo setup && bin/demo docker build && bin/demo docker start airflow
+  - id: governance
+    title: + lineage and governance
+    description: Marquez lineage for dbt, the OpenMetadata catalog and the IBM Knowledge Catalog governance model.
+    set: {PART_LINEAGE: true, PART_CATALOG: true, RUN_GOVERNANCE: true}
+    command: bin/demo setup && bin/demo docker start lineage && bin/demo dbt build && bin/demo catalog && bin/demo governance --dry-run && bin/demo governance
+  - id: full
+    title: Full
+    description: "Everything above, plus Metabase and the reporting database. Heavy: plan for a large machine (not measured)."
+    set:
+      PART_METABASE: true
+      PART_AIRFLOW: true
+      PART_LINEAGE: true
+      PART_CATALOG: true
+      PART_STREAMING: true
+      FLAG_PROFILE_WATSONXDATA: true
+      PART_STREAMING_SILVER: true
+      PART_STREAMING_GOLD: true
+      RUN_SPARK: true
+      RUN_INGEST: true
+      RUN_GOVERNANCE: true
+      RUN_PG_REPORTING: true
+      WXD_SPARK_DRY_RUN: false
+    command: bin/demo setup && bin/demo docker build && bin/demo docker start && bin/demo dbt build && bin/demo spark && bin/demo ingest --wait && bin/demo streaming --silver && bin/demo streaming --gold && bin/demo governance && bin/demo validate

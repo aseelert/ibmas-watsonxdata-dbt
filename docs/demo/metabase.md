@@ -1,5 +1,7 @@
 # Serve Gold in Metabase
 
+**Step 7 of 12: Serve it in Metabase.** Tables are not the end of the story: somebody has to look at the numbers. [Metabase](https://www.metabase.com/docs/latest/) is the dashboard tool of the workshop, and it reads only the Gold tables. You finish with a dashboard open and one clear rule: the dashboard consumes the numbers, it does not define them. Build at least one path first, for example [dbt](dbt.md).
+
 Metabase is the business-consumption layer in this demo. It should point to
 Gold marts, not to Raw or Silver tables: a dashboard becomes trustworthy when
 its grain, metrics, and ownership are explicit upstream.
@@ -20,11 +22,11 @@ business contract, not about making a particular dashboard product the data
 platform.
 
 Metabase is the primary business-facing UI in this workshop. It connects to the
-same Presto catalog and provisions example queries over the Gold marts. Show it
-after the dbt baseline to anchor the technical work in a business outcome.
+same [Presto](https://prestodb.github.io/docs/current/) catalog and provisions example queries over the Gold marts. Show it
+after the [dbt](https://docs.getdbt.com/) baseline to anchor the technical work in a business outcome.
 
 ```bash
-bin/demo metabase
+bin/demo docker start metabase
 ```
 
 ![Metabase home](../assets/images/screenshots/metabase-home.png)
@@ -32,3 +34,10 @@ bin/demo metabase
 The dashboard is a consumer of Gold. It does not define the metric logic, run
 the transformation, or replace catalog governance. Those responsibilities stay
 with the transformation contract and governance tooling.
+
+Official documentation of the products named on this page: [Apache Kafka](https://docs.confluent.io/platform/current/overview.html), [Apache Flink](https://nightlies.apache.org/flink/flink-docs-stable/), [Apache Airflow](https://airflow.apache.org/docs/).
+
+## Where to go next
+
+Back: [Transform it with Kafka and Flink](streaming.md)  
+Next: [Orchestrate it with Airflow](airflow.md)

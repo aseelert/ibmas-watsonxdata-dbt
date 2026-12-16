@@ -1,11 +1,13 @@
 # Cloud vs. platform vs. open source
 
-Customers usually ask "should we use watsonx.data?" as if it were one
+**Enterprise view (conceptual).** Should a customer use the cloud service, the packaged platform, or assemble open source? That is three decisions, not one: who runs it, who pays, and how much you build yourself. This page gives a framework and applies it to the two stacks of the workshop.
+
+Customers usually ask "should we use [watsonx.data](https://www.ibm.com/docs/en/watsonxdata)?" as if it were one
 decision. It is really three separate decisions stacked on top of each other:
 who runs the software, who pays for what, and how much of the stack you are
 willing to assemble yourself. This page gives that framework, then applies it
-to the two stacks this workshop actually builds — the lakehouse (dbt/Spark →
-Iceberg on Presto) and the streaming path (Kafka → Flink →
+to the two stacks this workshop actually builds — the lakehouse ([dbt](https://docs.getdbt.com/)/Spark →
+[Iceberg](https://iceberg.apache.org/docs/latest/) on [Presto](https://prestodb.github.io/docs/current/)) and the streaming path (Kafka → [Flink](https://nightlies.apache.org/flink/flink-docs-stable/) →
 [04-confluent-streaming/](../streaming.md)).
 
 ## The three-way framework
@@ -24,7 +26,7 @@ Iceberg on Presto) and the streaming path (Kafka → Flink →
   yourself: choosing a catalog, a storage backend, a security model, and a
   support plan (which, unless you buy one separately, is a mailing list and
   GitHub issues). This workshop's default stack is deliberately built this
-  way, on MinIO and self-managed Presto, so the composition is visible.
+  way, on [MinIO](https://min.io/docs/minio/linux/index.html) and self-managed Presto, so the composition is visible.
 
 None of the three is "better" in the abstract — they trade the same three
 things (who operates it, what it costs, how much you control) in different
@@ -33,28 +35,7 @@ this workshop's own composition compares to the IBM Software Hub product
 family at the capability level; this page is about the cloud/platform/open-
 source axis specifically, not about which IBM service maps to which OSS tool.
 
-```mermaid
-flowchart LR
-    subgraph Cloud["Cloud (SaaS)"]
-        C1["watsonx.data SaaS"]
-        C2["Confluent Cloud\n(IBM, since 2026-03-17)"]
-    end
-    subgraph Platform["Platform (self-managed, vendor packaged)"]
-        P1["watsonx.data on\nIBM Software Hub"]
-        P2["Confluent Platform\n(IBM, since 2026-03-17)"]
-    end
-    subgraph OSS["Open source (self-managed, self-assembled)"]
-        O1["Presto/Trino + Iceberg\n+ MinIO/S3 + a catalog"]
-        O2["Apache Kafka + Apache Flink"]
-    end
-
-    Cloud -- "less ops, less control,\nrecurring usage cost" --> Platform
-    Platform -- "more ops, more control,\nlicense + infra cost" --> OSS
-
-    style Cloud fill:#e8f4ea,stroke:#2e7d32
-    style Platform fill:#eef2fb,stroke:#3f51b5
-    style OSS fill:#fdf2e3,stroke:#b26a00
-```
+--8<-- "docs/snippets/ent-cloud-platform-oss.html"
 
 ## Lakehouse stack: watsonx.data vs. self-managed Trino/Iceberg
 
@@ -64,7 +45,7 @@ files are laid out, but it ships with no catalog and no storage of its own.
 Anyone using Iceberg, including watsonx.data internally, still has to choose a
 catalog (Hive, JDBC, Glue, Nessie, or a custom one) and an object-storage
 backend (S3 or an S3-compatible system such as MinIO). That is exactly what
-this workshop's dbt and Spark paths do by hand.
+this workshop's dbt and [Spark](https://spark.apache.org/docs/latest/) paths do by hand.
 
 | Concern | Cloud — watsonx.data SaaS | Platform — watsonx.data on IBM Software Hub | Open source — this workshop's stack (Presto + Iceberg + MinIO) |
 | --- | --- | --- | --- |
@@ -98,7 +79,7 @@ product. See [Streaming, compared the same way](../platform-choice.md#streaming-
 for how that reframes the Confluent-vs.-Event-Streams question.
 
 This workshop's [04-confluent-streaming/](../streaming.md) stack self-manages
-Confluent Platform's community-licensed Kafka and Schema Registry container
+Confluent Platform's community-licensed Kafka and [Schema Registry](https://docs.confluent.io/platform/current/schema-registry/index.html) container
 images (`confluentinc/cp-kafka`, `confluentinc/cp-schema-registry`) via
 Docker, plus a self-built Apache Flink image — it is not running Confluent
 Cloud, Confluent's managed Flink service, or Tableflow, and it is not plain
@@ -177,3 +158,8 @@ four ingestion paths, see
 - [Confluent Platform overview](https://docs.confluent.io/platform/current/overview.html)
 - [Confluent Cloud](https://www.confluent.io/confluent-cloud/)
 - [Confluent Cloud pricing](https://www.confluent.io/confluent-cloud/pricing/)
+
+## Where to go next
+
+Back: [Confluent, Flink and the managed alternative](confluent-vs-flink.md)  
+Next: [Services and ports](../../reference.md)
