@@ -51,3 +51,7 @@ watsonx_data/*.json.bck
 .DS_Store
 **/.DS_Store
 ~$*
+
+# openfabriq factory: local engine state and the environments its setup creates
+.openfabriq/
+node_modules/
